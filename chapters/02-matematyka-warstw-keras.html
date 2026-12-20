@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Matematyka pod maską AI — warstwy Keras – MathAI — Metody matematyczne w systemach sztucznej inteligencji</title>
+<title>Matematyka pod maską AI — warstwy Keras – MathAI</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -139,6 +139,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../assets/matdydlab.css">
+<link rel="stylesheet" href="../assets/quarto-adapter.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light">
@@ -165,7 +166,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="../">MathAI — Metody matematyczne w systemach sztucznej inteligencji</a> 
+      <a href="../">MathAI</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -557,6 +558,10 @@ Rys. 3. Kwadrat wejściowy i jego obraz po przekształceniu afinicznym; identycz
 </div>
 </div>
 <p>Na <a href="#rys-3">rys. 3</a> rząd macierzy spada z 2 do 1, gdy kwadrat zostaje sprowadzony do odcinka. Przesunięcie nie zmienia rzędu macierzy. Przy rzędzie 1 nie można jednoznacznie odtworzyć położenia wszystkich punktów wejścia.</p>
+<details class="mdl-code">
+<summary>
+Pokaż kod Python
+</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">"KERAS_BACKEND"</span>] <span class="op">=</span> <span class="st">"tensorflow"</span>  <span class="co"># przed importem keras</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -569,6 +574,7 @@ Rys. 3. Kwadrat wejściowy i jego obraz po przekształceniu afinicznym; identycz
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>layer(x)  <span class="co"># utworzenie parametrów</span></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>layer.set_weights([A.T, b])</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(keras.ops.convert_to_numpy(layer(x)), [[<span class="fl">2.</span>, <span class="fl">1.</span>]])</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </section>
 <section id="vectors" class="level2">
 <h2 class="anchored" data-anchor-id="vectors">3. Iloczyn skalarny i geometria wektorów</h2>
@@ -598,6 +604,10 @@ Rys. 4. Dwa wektory w jednym układzie współrzędnych.
 </div>
 </div>
 <p>Mechanizm uwagi wykorzystuje porównywanie wektorów; jego opis znajduje się w rozdziale 9.</p>
+<details class="mdl-code">
+<summary>
+Pokaż kod Python
+</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">"KERAS_BACKEND"</span>] <span class="op">=</span> <span class="st">"tensorflow"</span>  <span class="co"># przed importem keras</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras</span>
@@ -605,6 +615,7 @@ Rys. 4. Dwa wektory w jednym układzie współrzędnych.
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>u <span class="op">=</span> keras.ops.convert_to_tensor([[<span class="fl">1.</span>, <span class="fl">2.</span>]])</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> keras.ops.convert_to_tensor([[<span class="fl">2.</span>, <span class="fl">1.</span>]])</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(layers.Dot(axes<span class="op">=</span><span class="dv">1</span>)([u, v]))  <span class="co"># 4</span></span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </section>
 <section id="conv" class="level2">
 <h2 class="anchored" data-anchor-id="conv">4. Conv1D i Conv2D – filtrowanie danych</h2>
@@ -648,6 +659,10 @@ Rys. 5. Obraz wejściowy, odpowiedź filtra i obliczenie aktualnego elementu.
 </div>
 <p>Jeżeli przesunięcie okna nie zmieni odpowiedzi, porównaj liczby w obu fragmentach: np. filtr różnicujący daje zero na jednolitym obszarze. Zmiana kontrastu zmienia odpowiedź liczbową nawet wtedy, gdy kształt krawędzi pozostaje ten sam.</p>
 <p>W sieci neuronowej wartości współczynników są zwykle wyznaczane w procesie uczenia modelu. Nie każdy filtr wykrywa krawędzie. Przy wielu kanałach filtr obejmuje także kanały i sumuje odpowiednie iloczyny; każdy filtr tworzy jeden kanał wyniku.</p>
+<details class="mdl-code">
+<summary>
+Pokaż kod Python
+</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">"KERAS_BACKEND"</span>] <span class="op">=</span> <span class="st">"tensorflow"</span>  <span class="co"># przed importem keras</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -658,6 +673,7 @@ Rys. 5. Obraz wejściowy, odpowiedź filtra i obliczenie aktualnego elementu.
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>f(x)</span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>f.set_weights([np.array([[[<span class="op">-</span><span class="fl">1.</span>]], [[<span class="fl">1.</span>]]], dtype<span class="op">=</span><span class="st">"float32"</span>)])</span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(keras.ops.convert_to_numpy(f(x)).ravel(), [<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>])</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </section>
 </section>
 <section id="pool" class="level2">
@@ -712,6 +728,10 @@ Rys. 7. Organizacja tych samych dwunastu wartości przed operacją i po niej.
 </div>
 </div>
 <p>Operacje są odwracalne, jeśli znamy pierwotny kształt i kolejność osi. Przykład kodu:</p>
+<details class="mdl-code">
+<summary>
+Pokaż kod Python
+</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">"KERAS_BACKEND"</span>] <span class="op">=</span> <span class="st">"tensorflow"</span>  <span class="co"># przed importem keras</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras</span>
@@ -719,6 +739,7 @@ Rys. 7. Organizacja tych samych dwunastu wartości przed operacją i po niej.
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> keras.ops.reshape(keras.ops.arange(<span class="dv">1</span>,<span class="dv">13</span>), (<span class="dv">1</span>,<span class="dv">3</span>,<span class="dv">4</span>))</span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(layers.Reshape((<span class="dv">4</span>,<span class="dv">3</span>))(x))</span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(layers.Permute((<span class="dv">2</span>,<span class="dv">1</span>))(x))</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </section>
 <section id="activation" class="level2">
 <h2 class="anchored" data-anchor-id="activation">7. Funkcje aktywacji i składanie przekształceń</h2>
@@ -1012,7 +1033,7 @@ controls('e-pool',[['a','Lewy górny',1,0,12,1],['b','Prawy górny',3,0,12,1],['
 controls('e-tensor',[['kind','Operacja',['Flatten','Reshape','Permute']]],(e,{kind})=>{let A=[[1,2,3,4],[5,6,7,8],[9,10,11,12]],B=kind==='Flatten'?[A.flat()]:kind==='Reshape'?Array.from({length:4},(_,i)=>A.flat().slice(3*i,3*i+3)):Array.from({length:4},(_,j)=>A.map(r=>r[j])),opts={fill:v=>['#b9daf5','#f8d68b','#cde4cf'][Math.floor((v-1)/4)]};svg(e,540,230,text(90,20,'Wejście (3, 4)')+matrix(A,20,32,35,opts)+text(335,20,'Wyjście')+matrix(B,190,32,kind==='Flatten'?27:38,opts));out(e,`Kształt: (3, 4) → ${kind==='Flatten'?'(12,)':'(4, 3)'}; liczba osi: 2 → ${kind==='Flatten'?1:2}; liczba elementów: 12 → 12.\n${B.map(r=>r.join(' ')).join('\n')}\n${kind==='Permute'?'Wiersze stają się kolumnami; zmienia się kolejność wartości.':'Wartości zachowują kolejność w zapisie liniowym. Zmienia się tylko ich organizacja.'}`)});
 controls('e-activation',[['kind','Funkcja',['ReLU','Sigmoid','Tanh','SiLU','Linear']],['x','Argument',1,-4,4,.1]],(e,{kind,x})=>{let s=t=>1/(1+Math.exp(-t)),f=t=>kind==='ReLU'?Math.max(0,t):kind==='Sigmoid'?s(t):kind==='Tanh'?Math.tanh(t):kind==='SiLU'?t*s(t):t,df=t=>kind==='ReLU'?(t===0?NaN:t>0?1:0):kind==='Sigmoid'?s(t)*(1-s(t)):kind==='Tanh'?1-Math.tanh(t)**2:kind==='SiLU'?s(t)+t*s(t)*(1-s(t)):1;let z='';for(const [cx,cy,ys,fn,col,name] of [[145,135,22,f,'#245c9e','Funkcja f(x)'],[435,135,75,df,'#b45b00','Pochodna f′(x)']]){z+=text(cx,16,name)+line(cx-112,cy,cx+112,cy,'#777')+line(cx,25,cx,235,'#777');for(let i=-4;i<=4;i+=2){z+=line(cx+28*i,cy-3,cx+28*i,cy+3,'#777')+text(cx+28*i,cy+16,i,10)}for(const v of (fn===f?[-4,-2,2,4]:[-1,1])){z+=line(cx-112,cy-v*ys,cx+112,cy-v*ys,'#ddd')+text(cx-119,cy-v*ys+4,v,10)}let path='',start=true;for(let i=0;i<=160;i++){let t=-4+i/20,v=fn(t);if(!Number.isFinite(v)){start=true;continue}path+=(start?'M':'L')+(cx+28*t)+' '+(cy-ys*v)+' ';start=false}z+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="2"/>`+line(cx+28*x,25,cx+28*x,235,'#999','stroke-dasharray="3 3"');if(Number.isFinite(fn(x)))z+=`<circle cx="${cx+28*x}" cy="${cy-ys*fn(x)}" r="5" fill="${col}"/>`;if(fn===f&&Number.isFinite(df(x))){let left=Math.max(-4,x-1),right=Math.min(4,x+1);z+=line(cx+28*left,cy-ys*(f(x)+df(x)*(left-x)),cx+28*right,cy-ys*(f(x)+df(x)*(right-x)),'#347348','stroke-width="2" stroke-dasharray="5 3"')}}svg(e,580,250,z);out(e,`f(${x}) = ${fmt(f(x))}; f′(${x}) = ${Number.isFinite(df(x))?fmt(df(x)):'nie istnieje'}\n${kind==='Linear'?'Pochodna jest stale równa 1; zmienia się punkt na wykresie, nie nachylenie.':kind==='ReLU'?(x===0?'W zerze występuje załamanie – brak jednej stycznej.':x<0?'Wartość i pochodna są równe zero w całym ujemnym obszarze. Zmienia się położenie punktu.':'Pochodna pozostaje równa 1 dla wszystkich dodatnich argumentów.'):'Nachylenie stycznej (zielona linia przerywana) odpowiada wartości pochodnej. Zmieniaj x i porównuj oba wykresy.'}`)});
 controls('e-attention',[['a','Zapytanie: kolor',2,-4,4,.5],['b','Zapytanie: rozmiar',0,-4,4,.5]],(e,{a,b})=>{let scores=[a,b],v=scores.map(x=>Math.exp(x/Math.sqrt(2))),w=v.map(x=>x/(v[0]+v[1])),y=[10*w[0],20*w[1]],z=text(105,20,'Zapytanie')+text(300,20,'Wagi dopasowania')+text(480,20,'Wynik');z+=matrix([[a,b]],55,50,50)+text(105,119,'q = (kolor, rozmiar)',11);for(let i=0;i<2;i++){let yy=43+i*65;z+=text(300,yy-5,['Kolor','Rozmiar'][i],12)+rect(220,yy,160,20,'#eee')+rect(220,yy,160*w[i],20,i?'#f8d68b':'#b9daf5')+text(300,yy+15,fmt(w[i]*100)+'%',11)}z+=matrix([y],425,50,50);svg(e,550,150,z);out(e,`q·k₁ = ${a}; q·k₂ = ${b}\nOceny po skalowaniu: ${scores.map(x=>fmt(x/Math.sqrt(2))).join(', ')}\nSoftmax: (${w.map(fmt).join(', ')})\nWażona suma: ${fmt(w[0])}·(10,0) + ${fmt(w[1])}·(0,20) = (${y.map(fmt).join(', ')})\n${a===b?'Oba klucze mają identyczne oceny, więc wagi wynoszą po 0,5.':a>b?'Większy udział ma informacja o kolorze.':'Większy udział ma informacja o rozmiarze.'} Wspólne przesunięcie obu ocen nie zmienia wag.`)});
-// Obsługa składania kodu pozostaje po stronie Quarto.
+// Statyczne przykłady Python są składane przez natywne elementy details.
 })();
 </script>
 <div class="self-check">

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Normy, miary, metryki i podobieństwo – MathAI — Metody matematyczne w systemach sztucznej inteligencji</title>
+<title>Normy, miary, metryki i podobieństwo – MathAI</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -104,6 +104,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../assets/matdydlab.css">
+<link rel="stylesheet" href="../assets/quarto-adapter.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light">
@@ -130,7 +131,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="../">MathAI — Metody matematyczne w systemach sztucznej inteligencji</a> 
+      <a href="../">MathAI</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -268,9 +269,13 @@ window.Quarto = {
 <p>Dlaczego zmiana sposobu porównywania danych może zmienić wynik wyszukiwania lub klasteryzacji?</p>
 <section id="miara-a-metryka" class="level2">
 <h2 class="anchored" data-anchor-id="miara-a-metryka">Miara a metryka</h2>
+<div class="definition">
 <p>Miara <span class="math inline">\(\mu\)</span> w sensie teorii miary przypisuje zbiorom z sigma-algebry nieujemny rozmiar, <span class="math inline">\(\mu(\varnothing)=0\)</span>, i jest przeliczalnie addytywna na rozłącznych zbiorach. Miara prawdopodobieństwa ma całkowitą masę 1.</p>
 <p>Metryka <span class="math inline">\(d:X\times X\to[0,\infty)\)</span> określa odległość dwóch punktów: jest nieujemna, symetryczna, zeruje się dokładnie dla identycznych punktów i spełnia nierówność trójkąta.</p>
+</div>
+<div class="note">
 <p>Słowa „miara błędu” i „metryka modelu” w ML są często nazwami potocznymi. Entropia i funkcja straty nie są przez to automatycznie miarami w sensie teorii miary. Wartość F1 nie jest metryką odległości tylko dlatego, że służy do ewaluacji.</p>
+</div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -292,12 +297,12 @@ window.Quarto = {
 </tr>
 <tr class="even">
 <td>Manhattan</td>
-<td><span class="math inline">\(\sum_i|x_i-y_i|\)</span></td>
+<td><span class="math inline">\(\sum_i\lvert x_i-y_i\rvert\)</span></td>
 <td>Suma bezwzględnych różnic</td>
 </tr>
 <tr class="odd">
 <td>Czebyszewa</td>
-<td><span class="math inline">\(\max_i|x_i-y_i|\)</span></td>
+<td><span class="math inline">\(\max_i\lvert x_i-y_i\rvert\)</span></td>
 <td>Największa różnica</td>
 </tr>
 <tr class="even">

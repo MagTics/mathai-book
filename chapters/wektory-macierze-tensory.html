@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Wektory, macierze i tensory pod maską AI – MathAI — Metody matematyczne w systemach sztucznej inteligencji</title>
+<title>Wektory, macierze i tensory pod maską AI – MathAI</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -139,6 +139,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../assets/matdydlab.css">
+<link rel="stylesheet" href="../assets/quarto-adapter.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light">
@@ -165,7 +166,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="../">MathAI — Metody matematyczne w systemach sztucznej inteligencji</a> 
+      <a href="../">MathAI</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -277,7 +278,7 @@ window.Quarto = {
   <li><a href="#wektor" id="toc-wektor" class="nav-link active" data-scroll-target="#wektor">1. Wektor</a>
   <ul class="collapse">
   <li><a href="#iloczyn-skalarny-jedyny-wzór-który-musicie-znać" id="toc-iloczyn-skalarny-jedyny-wzór-który-musicie-znać" class="nav-link" data-scroll-target="#iloczyn-skalarny-jedyny-wzór-który-musicie-znać">Iloczyn skalarny — jedyny wzór, który musicie znać</a></li>
-  <li><a href="#hook-zróbmy-wyszukiwarkę" id="toc-hook-zróbmy-wyszukiwarkę" class="nav-link" data-scroll-target="#hook-zróbmy-wyszukiwarkę">HOOK — zróbmy wyszukiwarkę</a></li>
+  <li><a href="#przykład-wyszukiwarka-wektorowa" id="toc-przykład-wyszukiwarka-wektorowa" class="nav-link" data-scroll-target="#przykład-wyszukiwarka-wektorowa">Przykład — wyszukiwarka wektorowa</a></li>
   </ul></li>
   <li><a href="#macierz" id="toc-macierz" class="nav-link" data-scroll-target="#macierz">2. Macierz</a>
   <ul class="collapse">
@@ -301,10 +302,10 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#a-co-się-dzieje-w-warstwie" id="toc-a-co-się-dzieje-w-warstwie" class="nav-link" data-scroll-target="#a-co-się-dzieje-w-warstwie">A co się dzieje w warstwie?</a></li>
   </ul></li>
-  <li><a href="#dwa-wstrząsy" id="toc-dwa-wstrząsy" class="nav-link" data-scroll-target="#dwa-wstrząsy">6. Dwa wstrząsy</a>
+  <li><a href="#uwarunkowanie-macierzy-i-kompresja-svd" id="toc-uwarunkowanie-macierzy-i-kompresja-svd" class="nav-link" data-scroll-target="#uwarunkowanie-macierzy-i-kompresja-svd">6. Uwarunkowanie macierzy i kompresja SVD</a>
   <ul class="collapse">
-  <li><a href="#wstrząs-1-ta-sama-matematyka-dwa-różne-wyniki" id="toc-wstrząs-1-ta-sama-matematyka-dwa-różne-wyniki" class="nav-link" data-scroll-target="#wstrząs-1-ta-sama-matematyka-dwa-różne-wyniki">Wstrząs 1: ta sama matematyka, dwa różne wyniki</a></li>
-  <li><a href="#wstrząs-2-kompresja-obrazu" id="toc-wstrząs-2-kompresja-obrazu" class="nav-link" data-scroll-target="#wstrząs-2-kompresja-obrazu">Wstrząs 2: kompresja obrazu</a></li>
+  <li><a href="#wrażliwość-rozwiązania-na-zaburzenie-danych" id="toc-wrażliwość-rozwiązania-na-zaburzenie-danych" class="nav-link" data-scroll-target="#wrażliwość-rozwiązania-na-zaburzenie-danych">6.1 Wrażliwość rozwiązania na zaburzenie danych</a></li>
+  <li><a href="#kompresja-obrazu-za-pomocą-svd" id="toc-kompresja-obrazu-za-pomocą-svd" class="nav-link" data-scroll-target="#kompresja-obrazu-za-pomocą-svd">6.2 Kompresja obrazu za pomocą SVD</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -336,7 +337,9 @@ window.Quarto = {
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="wektor" class="level2">
 <h2 class="anchored" data-anchor-id="wektor">1. Wektor</h2>
-<p>Wektor to po prostu <strong>lista liczb</strong>. Tyle. W ML wektor to opis jednej rzeczy: użytkownika, filmu, słowa.</p>
+<div class="definition">
+<p><strong>Wektor</strong> w rozważanych reprezentacjach to uporządkowany ciąg liczb. W ML może opisywać użytkownika, film albo słowo.</p>
+</div>
 <p><span class="math display">\[x = (3,\ 4)\]</span></p>
 <p>Długość wektora: <span class="math display">\[\sqrt{3^2+4^2}=5\]</span>. Nic więcej.</p>
 <p><strong>Po co?</strong> Żeby mierzyć podobieństwo. A podobieństwo w AI to wszystko: rekomendacje, wyszukiwarka, dopasowanie reklamy, rozpoznawanie twarzy.</p>
@@ -364,8 +367,8 @@ window.Quarto = {
 <p><strong>To jest cała idea wyszukiwarki semantycznej.</strong> Zamieniamy tekst na wektory, potem szukamy tych o najwyższym cosinusie.</p>
 </blockquote>
 </section>
-<section id="hook-zróbmy-wyszukiwarkę" class="level3">
-<h3 class="anchored" data-anchor-id="hook-zróbmy-wyszukiwarkę">HOOK — zróbmy wyszukiwarkę</h3>
+<section id="przykład-wyszukiwarka-wektorowa" class="level3">
+<h3 class="anchored" data-anchor-id="przykład-wyszukiwarka-wektorowa">Przykład — wyszukiwarka wektorowa</h3>
 <p>Mamy 100 000 dokumentów. Każdy to wektor 64 liczb. Zapytanie też jest wektorem.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -388,7 +391,9 @@ window.Quarto = {
 </section>
 <section id="macierz" class="level2">
 <h2 class="anchored" data-anchor-id="macierz">2. Macierz</h2>
-<p>Macierz to <strong>tabela liczb</strong>. W ML macierz to zbiór danych (wiersze = przykłady, kolumny = cechy) albo wagi sieci.</p>
+<div class="definition">
+<p><strong>Macierz</strong> to tablica liczb w wierszach i kolumnach. W ML może reprezentować zbiór danych (wiersze = przykłady, kolumny = cechy) albo wagi sieci.</p>
+</div>
 <p><span class="math display">\[W = \begin{bmatrix}1&amp;2&amp;3\\4&amp;5&amp;6\end{bmatrix}\]</span></p>
 <section id="mnożenie-macierzy-przeliczmy-to-razem" class="level3">
 <h3 class="anchored" data-anchor-id="mnożenie-macierzy-przeliczmy-to-razem">Mnożenie macierzy — przeliczmy to razem</h3>
@@ -415,7 +420,9 @@ window.Quarto = {
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">C ="</span>, C)</span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"kontrola:"</span>, (np.array(A) <span class="op">@</span> np.array(B)).tolist() <span class="op">==</span> C)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Ważne:</strong> mnożenie macierzy <strong>nie jest przemienne</strong>. <span class="math display">\[AB \neq BA\]</span>. Czasem <span class="math display">\[BA\]</span> w ogóle nie da się policzyć.</p>
+<div class="warning">
+<p><strong>Ważne:</strong> mnożenie macierzy nie jest przemienne w ogólności: <span class="math inline">\(AB\)</span> nie musi być równe <span class="math inline">\(BA\)</span>. Czasem iloczyn w drugiej kolejności w ogóle nie jest określony.</p>
+</div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"A @ B da się:"</span>, (np.array(A) <span class="op">@</span> np.array(B)).shape)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"B @ A da się:"</span>, (np.array(B) <span class="op">@</span> np.array(A)).shape)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Ale wyniki są różne — sprawdźcie sami."</span>)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
@@ -640,25 +647,27 @@ window.Quarto = {
 <p>Prosto: każdy neuron dostaje swój błąd pomnożony przez wejście. I tak działa cały backprop — łańcuch takich mnożeń, od końca do początku.</p>
 </section>
 </section>
-<section id="dwa-wstrząsy" class="level2">
-<h2 class="anchored" data-anchor-id="dwa-wstrząsy">6. Dwa wstrząsy</h2>
-<section id="wstrząs-1-ta-sama-matematyka-dwa-różne-wyniki" class="level3">
-<h3 class="anchored" data-anchor-id="wstrząs-1-ta-sama-matematyka-dwa-różne-wyniki">Wstrząs 1: ta sama matematyka, dwa różne wyniki</h3>
+<section id="uwarunkowanie-macierzy-i-kompresja-svd" class="level2">
+<h2 class="anchored" data-anchor-id="uwarunkowanie-macierzy-i-kompresja-svd">6. Uwarunkowanie macierzy i kompresja SVD</h2>
+<section id="wrażliwość-rozwiązania-na-zaburzenie-danych" class="level3">
+<h3 class="anchored" data-anchor-id="wrażliwość-rozwiązania-na-zaburzenie-danych">6.1 Wrażliwość rozwiązania na zaburzenie danych</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="fl">1.</span>, <span class="fl">1.</span>], [<span class="fl">1.</span>, <span class="fl">1.0001</span>]])</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="fl">1.</span>, <span class="fl">1.</span>])</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> A <span class="op">@</span> x</span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"dokładnie:  x ="</span>, np.linalg.solve(A, b).<span class="bu">round</span>(<span class="dv">6</span>))</span>
 <span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Zaburzamy b o jedną miliardową</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Zaburzamy składowe b o 10^-8</span></span>
 <span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>b2 <span class="op">=</span> b <span class="op">+</span> np.array([<span class="fl">1e-8</span>, <span class="op">-</span><span class="fl">1e-8</span>])</span>
 <span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"po zaburzeniu: x ="</span>, np.linalg.solve(A, b2).<span class="bu">round</span>(<span class="dv">6</span>))</span>
 <span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Zaburzenie błędu:"</span>, <span class="ss">f"</span><span class="sc">{</span>np<span class="sc">.</span>linalg<span class="sc">.</span>norm(b2<span class="op">-</span>b)<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
 <span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Zmiana wyniku    :"</span>, <span class="ss">f"</span><span class="sc">{</span>np<span class="sc">.</span>linalg<span class="sc">.</span>norm(np.linalg.solve(A,b2)<span class="op">-</span>x)<span class="sc">:.1e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Zaburzenie o <span class="math display">\[10^{-8}\]</span> zmienia wynik o tysiące razy więcej. <strong>To jest uwarunkowanie.</strong> Dwie prawie identyczne macierze mogą dawać dziesiątki razy różne wyniki. Dlatego w ML standaryzujemy dane i dodajemy regularyzację.</p>
+<div class="result">
+<p><strong>Uwarunkowanie.</strong> W tym przykładzie mała zmiana wektora prawej strony <span class="math inline">\(b\)</span> wywołuje znacznie większą zmianę rozwiązania <span class="math inline">\(x\)</span>. Macierz <span class="math inline">\(A\)</span> pozostaje bez zmian. W zależności od problemu skalowanie i regularyzacja mogą poprawić stabilność, ale nie są uniwersalnym sposobem na złe uwarunkowanie.</p>
+</div>
 </section>
-<section id="wstrząs-2-kompresja-obrazu" class="level3">
-<h3 class="anchored" data-anchor-id="wstrząs-2-kompresja-obrazu">Wstrząs 2: kompresja obrazu</h3>
+<section id="kompresja-obrazu-za-pomocą-svd" class="level3">
+<h3 class="anchored" data-anchor-id="kompresja-obrazu-za-pomocą-svd">6.2 Kompresja obrazu za pomocą SVD</h3>
 <p><strong>Zgadnijcie:</strong> ile informacji z obrazu można wyrzucić, żeby nadal go rozpoznać?</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>obraz <span class="op">=</span> np.outer(np.sin(np.arange(<span class="dv">200</span>)<span class="op">/</span><span class="dv">15</span>), np.cos(np.arange(<span class="dv">200</span>)<span class="op">/</span><span class="dv">20</span>))</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>obraz <span class="op">+=</span> np.random.default_rng(<span class="dv">0</span>).normal(<span class="dv">0</span>, <span class="fl">0.15</span>, (<span class="dv">200</span>, <span class="dv">200</span>))</span>
@@ -675,8 +684,10 @@ window.Quarto = {
 <span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
 <span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> [<span class="dv">3</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">200</span>]:</span>
-<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"k = </span><span class="sc">{</span>k<span class="sc">:3d}</span><span class="ss"> | zużywa </span><span class="sc">{</span><span class="dv">2</span><span class="op">*</span>k<span class="op">*</span><span class="dv">200</span><span class="sc">:6d}</span><span class="ss"> liczb z 40000 (</span><span class="sc">{</span><span class="dv">200</span><span class="op">*</span><span class="dv">2</span><span class="op">*</span>k<span class="op">/</span><span class="dv">40000</span><span class="sc">:.1%}</span><span class="ss">)"</span>)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Przy <span class="math display">\[k=10\]</span> mamy 5% oryginalnych danych i obraz jest czytelny. <strong>To jest kompresja, to jest PCA, to jest LoRA</strong> — jedna rzecz pod trzema nazwami.</p>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"k = </span><span class="sc">{</span>k<span class="sc">:3d}</span><span class="ss"> | zużywa </span><span class="sc">{</span>k<span class="op">*</span>(<span class="dv">2</span><span class="op">*</span><span class="dv">200</span><span class="op">+</span><span class="dv">1</span>)<span class="sc">:6d}</span><span class="ss"> liczb z 40000 (</span><span class="sc">{</span>k<span class="op">*</span>(<span class="dv">2</span><span class="op">*</span><span class="dv">200</span><span class="op">+</span><span class="dv">1</span>)<span class="op">/</span><span class="dv">40000</span><span class="sc">:.1%}</span><span class="ss">)"</span>)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="result">
+<p>Dla <span class="math inline">\(k=10\)</span> przechowujemy <span class="math inline">\(200k+k+200k=4010\)</span> liczb, czyli ok. 10% liczby elementów pierwotnej macierzy (bez uwzględnienia metadanych i formatu danych). Sprawdź na wykresie, ile szczegółów obrazu zachowano. SVD, PCA i LoRA wykorzystują powiązane idee algebry liniowej, ale są różnymi metodami.</p>
+</div>
 <div class="self-check">
 <p><strong>MathAI Self-check.</strong> Dwa niezerowe wektory są proporcjonalne dodatnim współczynnikiem. Czy iloczyn skalarny i cosinus zawsze pozostają takie same przy skalowaniu jednego z nich?</p>
 <details>

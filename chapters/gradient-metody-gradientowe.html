@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Gradient i metody gradientowe – MathAI — Metody matematyczne w systemach sztucznej inteligencji</title>
+<title>Gradient i metody gradientowe – MathAI</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -139,6 +139,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../assets/matdydlab.css">
+<link rel="stylesheet" href="../assets/quarto-adapter.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light">
@@ -165,7 +166,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="../">MathAI — Metody matematyczne w systemach sztucznej inteligencji</a> 
+      <a href="../">MathAI</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -306,9 +307,13 @@ window.Quarto = {
 <p>Jak na podstawie lokalnego nachylenia zdecydować, w którą stronę i jak daleko zmienić parametry modelu?</p>
 <section id="od-pochodnej-do-decyzji" class="level2">
 <h2 class="anchored" data-anchor-id="od-pochodnej-do-decyzji">Od pochodnej do decyzji</h2>
+<div class="definition">
 <p>Pochodna <span class="math inline">\(f'(x)\)</span> opisuje lokalne tempo zmiany funkcji względem argumentu. Dla różniczkowalnej funkcji wielu zmiennych gradient <span class="math inline">\(\nabla f(x)\)</span> wskazuje kierunek najszybszego lokalnego wzrostu w geometrii euklidesowej (o ile jest niezerowy). Kierunek przeciwny służy poszukiwaniu minimum.</p>
 <p><span class="math display">\[x_{k+1}=x_k-\eta\nabla f(x_k),\qquad \eta&gt;0.\]</span></p>
+</div>
+<div class="warning">
 <p>Dla poszukiwania maksimum zmieniamy znak na plus. Zerowy gradient nie rozstrzyga, czy znaleziono minimum, maksimum czy punkt siodłowy.</p>
+</div>
 </section>
 <section id="rozgrzewka-funkcja-jednej-zmiennej" class="level2">
 <h2 class="anchored" data-anchor-id="rozgrzewka-funkcja-jednej-zmiennej">Rozgrzewka: funkcja jednej zmiennej</h2>

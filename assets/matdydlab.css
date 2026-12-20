@@ -33,79 +33,29 @@ html body code:not(pre code) { color: maroon !important; background: transparent
 .graph-figure{margin:20px 0;scroll-margin-top:16px;break-inside:avoid}.graph-figure > p:last-child{text-align:center;color:#444;font-size:0.95em}.graph-figure:target{outline:2px solid #428bca;outline-offset:6px}
 pre.mermaid{background:white;border:0;text-align:center}
 
-/* MathAI — rozszerzenia semantyczne MatDydLab */
-.explore, .self-check, .challenge, .application, .mdl-experiment, .mdl-filter {
-  border-left: 4px solid var(--mdl-accent, #428bca);
-  background: var(--mdl-bg, #edf4fa);
-  color: #333;
-  padding: 12px 18px;
-  margin: 16px 0;
-  border-radius: 0 4px 4px 0;
-  overflow-wrap: break-word;
-}
-.explore, .mdl-experiment { --mdl-bg: #edf4fa; --mdl-accent: #428bca; }
-.self-check { --mdl-bg: #edf5ee; --mdl-accent: #5b9367; }
-.challenge { --mdl-bg: #f2eff7; --mdl-accent: #8174a5; }
-.application { --mdl-bg: #eaf5f5; --mdl-accent: #368b8b; }
-.mdl-controls, .mdl-chips { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; margin: .6rem 0; }
-.mdl-controls label { display: inline-flex; gap: .35rem; align-items: center; }
-.mdl-controls input[type=number] { width: 5rem; }
-.mdl-controls button, .mdl-chip, .mdl-filter button { background: white; border: 1px solid #71869a; border-radius: .25rem; padding: .25rem .55rem; color: #222; }
-.mdl-chip[aria-pressed=true] { background: #245c9e; color: white; }
-.mdl-experiment svg { display: block; width: 100%; max-height: 32rem; margin: auto; }
-.mdl-output { white-space: pre-wrap; font-family: system-ui, sans-serif; background: white; padding: .6rem; }
-.self-check summary, .challenge summary { cursor: pointer; font-weight: 600; }
-@media print {
- .explore, .self-check, .challenge, .application, .mdl-experiment, .mdl-filter { background: white !important; color: black; break-inside: avoid; }
- .mdl-controls, .mdl-chips, .mdl-filter button { display: none; }
-}
+/* Tables and figures: independent of Bootstrap's table classes. */
+.main-container table { border-collapse: collapse; width: 100%; margin: .7em 0 1em; }
+.main-container th, .main-container td { padding: 7px 9px; border-bottom: 1px solid #c9d2d9; vertical-align: top; }
+.main-container th { font-weight: 700; border-bottom: 2px solid #9faeb9; }
+.main-container table code { white-space: normal; overflow-wrap: anywhere; }
+.graph-figure .mdl-diagram { display: block; text-align: center; margin: .75em auto; overflow-x: auto; }
+.graph-figure .mdl-diagram img, .graph-figure .mdl-diagram svg { display: block; max-width: 100%; height: auto; margin: auto; }
+/* Hide source only in figures with an explicitly provided static fallback. */
+.graph-figure.mdl-static pre.mermaid { display: none; }
+@media print { .graph-figure { break-inside: avoid; } }
 
-
-/* Quarto Book: czytelna typografia i nawigacja; zachowana semantyka MatDydLab. */
-:root {
-  --mathai-ink: #202a35;
-  --mathai-heading: #174e78;
-  --mathai-accent: #1d679b;
-  --mathai-line: #b7c8d5;
-}
-body { color: var(--mathai-ink); line-height: 1.65; }
-main.content { color: var(--mathai-ink); }
-main.content h1, main.content h2, main.content h3, .quarto-title-block .title {
-  color: var(--mathai-heading); font-weight: 700;
-}
-main.content h2 { border-bottom: 2px solid #b7c8d5; padding-bottom: .28rem; margin-top: 2rem; }
-main.content a { color: #15598a; text-decoration-color: #7aa4c2; }
-#quarto-sidebar { background: #eaf0f5; color: #243746; border-right: 1px solid var(--mathai-line); }
-#quarto-sidebar .sidebar-title, #quarto-sidebar .sidebar-item-text { color: #23465f; }
-#quarto-sidebar a.active, #quarto-sidebar .active > .sidebar-item-text {
-  color: #0c4874; background: #cddfeb; font-weight: 700;
-}
-#quarto-margin-sidebar #TOC a { color: #354e60; }
-#quarto-margin-sidebar #TOC a.active { color: #125982; font-weight: 700; }
-main.content table { border-collapse: collapse; }
-main.content table th { background: #dce8f1; color: #213b50; border-bottom: 2px solid #90aebf; }
-main.content table td { border-bottom: 1px solid #cfdae2; vertical-align: top; }
-main.content table th, main.content table td { padding: .5rem .65rem; }
-main.content pre { border: 1px solid #b0bec9; border-radius: .3rem; padding: .75rem; overflow-x: auto; }
-main.content .note, main.content .definition, main.content .warning, main.content .example,
-main.content .task, main.content .result, main.content .submission, main.content .explore,
-main.content .self-check, main.content .challenge, main.content .application, main.content .mdl-experiment {
-  color: #202b34; border-left-width: 5px;
-}
-main.content .definition { --mdl-bg: #e4eff8; --mdl-accent: #276899; }
-main.content .example { --mdl-bg: #e2efe6; --mdl-accent: #48824f; }
-main.content .warning { --mdl-bg: #fff1d2; --mdl-accent: #a76b0b; }
-main.content .explore, main.content .mdl-experiment { --mdl-bg: #e4eff8; --mdl-accent: #276899; }
-main.content .challenge { --mdl-bg: #ece5f6; --mdl-accent: #7455a1; }
-main.content .self-check { --mdl-bg: #e2efe6; --mdl-accent: #48824f; }
-main.content canvas { display: block; max-width: 100%; height: auto; margin: .75rem auto; background: #fff; border: 1px solid #b7c8d5; }
-main.content input[type=range] { accent-color: #1d679b; width: min(100%, 22rem); vertical-align: middle; }
-main.content button { color: #173c59; background: #fff; border: 1px solid #7194ad; border-radius: .25rem; padding: .3rem .6rem; }
-main.content button:focus-visible, main.content input:focus-visible, main.content summary:focus-visible { outline: 3px solid #1d679b; outline-offset: 3px; }
-@media print {
-  main.content { color: #000; }
-  main.content h1, main.content h2, main.content h3 { color: #000; }
-  main.content .definition, main.content .example, main.content .warning, main.content .explore,
-  main.content .self-check, main.content .challenge { background: white !important; color: black; }
-  main.content button, main.content input { display: none; }
-}
+/* MatDydLab — interactive extension, 2026-12-08 */
+.mdl-filter,.mdl-experiment{border:1px solid #aebac4;border-radius:6px;padding:14px;margin:16px 0}
+.mdl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.mdl-chip{border:1px solid #687786;border-radius:16px;padding:5px 12px;color:#222;font:inherit;cursor:pointer}
+.mdl-chip-layer{background:#b9daf5}.mdl-chip-math{background:#f8d68b}
+.mdl-chip[aria-pressed=true]{outline:2px solid #333;outline-offset:2px;font-weight:bold}
+.mdl-chip[aria-pressed=true]::before{content:'✓ '}
+.mdl-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.mdl-controls label{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mdl-controls input[type=number]{width:5em}.mdl-controls select,.mdl-controls button{font:inherit;padding:5px}
+.mdl-experiment svg{display:block;width:100%;max-width:680px;height:auto;margin:12px auto}
+.mdl-output{overflow-wrap:anywhere;white-space:pre-wrap;font-family:Consolas,monospace;font-size:1em;padding:8px;background:#f4f4f4}
+.mdl-experiment :focus-visible,.mdl-filter :focus-visible{outline:3px solid #245c9e;outline-offset:3px}
+.mdl-experiment figcaption{text-align:center;color:#444;margin:8px 0}
+@media print{.mdl-controls,.mdl-filter{display:none}.mdl-chip{background:white!important;color:black}.mdl-experiment{break-inside:avoid}}

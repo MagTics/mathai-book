@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Metody macierzowe i stabilność numeryczna – MathAI — Metody matematyczne w systemach sztucznej inteligencji</title>
+<title>Metody macierzowe i stabilność numeryczna – MathAI</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -139,6 +139,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../assets/matdydlab.css">
+<link rel="stylesheet" href="../assets/quarto-adapter.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light">
@@ -165,7 +166,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="../">MathAI — Metody matematyczne w systemach sztucznej inteligencji</a> 
+      <a href="../">MathAI</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -341,8 +342,12 @@ window.Quarto = {
 </section>
 <section id="numeryka-uwarunkowanie-stabilność-rząd-numeryczny" class="level2">
 <h2 class="anchored" data-anchor-id="numeryka-uwarunkowanie-stabilność-rząd-numeryczny">Numeryka: uwarunkowanie, stabilność, rząd numeryczny</h2>
+<div class="definition">
 <p><span class="math display">\[\frac{\|\Delta x\|}{\|x\|}\le\kappa(A)\frac{\|\Delta b\|}{\|b\|}, \qquad \kappa(A)=\frac{\sigma_{\max}}{\sigma_{\min}}\]</span></p>
+</div>
+<div class="warning">
 <p>W najgorszym przypadku wrażliwość może odpowiadać utracie około <span class="math inline">\(\log_{10}\kappa(A)\)</span> cyfr; rzeczywisty błąd zależy również od danych, algorytmu i arytmetyki.</p>
+</div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">12</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>H <span class="op">=</span> np.array([[<span class="fl">1.0</span><span class="op">/</span>(i <span class="op">+</span> j <span class="op">+</span> <span class="dv">1</span>) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(n)] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n)])</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>x_true <span class="op">=</span> np.ones(n)<span class="op">;</span> b <span class="op">=</span> H <span class="op">@</span> x_true</span>

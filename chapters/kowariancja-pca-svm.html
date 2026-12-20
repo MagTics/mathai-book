@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Kowariancja, PCA i geometria klasyfikacji SVM – MathAI — Metody matematyczne w systemach sztucznej inteligencji</title>
+<title>Kowariancja, PCA i geometria klasyfikacji SVM – MathAI</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -139,6 +139,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../assets/matdydlab.css">
+<link rel="stylesheet" href="../assets/quarto-adapter.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light">
@@ -165,7 +166,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="../">MathAI — Metody matematyczne w systemach sztucznej inteligencji</a> 
+      <a href="../">MathAI</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -321,10 +322,12 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="kowariancja-i-macierz-kowariancji-zrozumienie-i-rachunek">3. Kowariancja i macierz kowariancji — zrozumienie i rachunek</h2>
 <section id="pojedyncza-kowariancja-ręcznie-i-w-r" class="level3">
 <h3 class="anchored" data-anchor-id="pojedyncza-kowariancja-ręcznie-i-w-r">3.1 Pojedyncza kowariancja (ręcznie i w R)</h3>
-<p>Definicja (próba):<br>
-<span class="math display">\[
-\\operatorname{cov}(X,Y) = \\frac{1}{n-1}\\sum_{i=1}^n (x_i-\\bar x)(y_i-\\bar y).
+<div class="definition">
+<p><strong>Kowariancja z próby:</strong></p>
+<p><span class="math display">\[
+\operatorname{cov}(X,Y) = \frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y).
 \]</span></p>
+</div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="dv">5</span>,<span class="dv">4</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">4</span>,<span class="dv">1</span>,<span class="dv">6</span>,<span class="dv">3</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -332,12 +335,14 @@ window.Quarto = {
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cov_manual <span class="ot">&lt;-</span> <span class="fu">sum</span>( (x<span class="sc">-</span>mx)<span class="sc">*</span>(y<span class="sc">-</span>my) ) <span class="sc">/</span> (<span class="fu">length</span>(x)<span class="sc">-</span><span class="dv">1</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>cov_r <span class="ot">&lt;-</span> <span class="fu">cov</span>(x,y)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">kowariancja_recznie =</span> cov_manual, <span class="at">kowariancja_R =</span> cov_r)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Interpretacja</strong>: znak (+/−/0) mówi o kierunku współzmienności, skala zależy od jednostek.</p>
+<div class="result">
+<p><strong>Interpretacja:</strong> znak (+/−/0) opisuje kierunek liniowej współzmienności; wartość zależy od jednostek.</p>
+</div>
 </section>
 <section id="macierz-kowariancji-konstrukcja-krok-po-kroku" class="level3">
 <h3 class="anchored" data-anchor-id="macierz-kowariancji-konstrukcja-krok-po-kroku">3.2 Macierz kowariancji — konstrukcja krok po kroku</h3>
-<p>Dla <span class="math inline">\(X\\in\\mathbb{R}^{n\\times d}\)</span> (wiersze = obserwacje, kolumny = cechy): 1. Odcentrowanie: <span class="math inline">\(\\tilde X = X - \\mathbf{1}\\bar x^T\)</span>.<br>
-2. <span class="math inline">\(\\Sigma = \\frac{1}{n-1}\\tilde X^T\\tilde X\)</span>.</p>
+<p>Dla <span class="math inline">\(X\in\mathbb{R}^{n\times d}\)</span> (wiersze = obserwacje, kolumny = cechy): 1. Odcentrowanie: <span class="math inline">\(\tilde X = X - \mathbf{1}\bar x^T\)</span>.<br>
+2. <span class="math inline">\(\Sigma = \frac{1}{n-1}\tilde X^T\tilde X\)</span>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(iris)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(iris[,<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>])</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>Xc <span class="ot">&lt;-</span> <span class="fu">scale</span>(X, <span class="at">center=</span><span class="cn">TRUE</span>, <span class="at">scale=</span><span class="cn">FALSE</span>)</span>
@@ -352,13 +357,13 @@ window.Quarto = {
 <section id="idea-w-4-krokach" class="level3">
 <h3 class="anchored" data-anchor-id="idea-w-4-krokach">4.1 Idea w 4 krokach</h3>
 <ol type="1">
-<li>Policz <span class="math inline">\(\\Sigma = \\frac{1}{n-1}\\tilde X^T\\tilde X\)</span>.<br>
+<li>Policz <span class="math inline">\(\Sigma = \frac{1}{n-1}\tilde X^T\tilde X\)</span>.<br>
 </li>
-<li>Rozwiąż problem własny: <span class="math inline">\(\\Sigma v_i = \\lambda_i v_i\)</span>.<br>
+<li>Rozwiąż problem własny: <span class="math inline">\(\Sigma v_i = \lambda_i v_i\)</span>.<br>
 </li>
-<li>Posortuj <span class="math inline">\(\\lambda_i\)</span> malejąco → dostajesz kolejność <strong>PC</strong>.<br>
+<li>Posortuj <span class="math inline">\(\lambda_i\)</span> malejąco → dostajesz kolejność <strong>PC</strong>.<br>
 </li>
-<li>Rzut: <span class="math inline">\(Z = \\tilde X V_k\)</span> (kolumny <span class="math inline">\(V_k\)</span> to <span class="math inline">\(k\)</span> pierwszych wektorów własnych).</li>
+<li>Rzut: <span class="math inline">\(Z = \tilde X V_k\)</span> (kolumny <span class="math inline">\(V_k\)</span> to <span class="math inline">\(k\)</span> pierwszych wektorów własnych).</li>
 </ol>
 </section>
 <section id="pca-w-r-z-objaśnieniami" class="level3">
@@ -405,7 +410,7 @@ window.Quarto = {
 <ul>
 <li>Hiperpłaszczyzna: <span class="math inline">\(w^T x + b = 0\)</span>.<br>
 </li>
-<li>Margines (twardy): <span class="math inline">\(\\frac{2}{\\|w\\|}\)</span>.<br>
+<li>Margines (twardy): <span class="math inline">\(\frac{2}{\|w\|}\)</span>.<br>
 </li>
 <li>W twardym marginesie wektory nośne dotykają marginesu; w miękkim mogą także znajdować się wewnątrz marginesu lub być błędnie sklasyfikowane.</li>
 </ul>
@@ -413,10 +418,10 @@ window.Quarto = {
 <section id="problem-optymalizacyjny-szkic" class="level3">
 <h3 class="anchored" data-anchor-id="problem-optymalizacyjny-szkic">5.2 Problem optymalizacyjny (szkic)</h3>
 <p>Miękki margines (dla danych potencjalnie nie-separowalnych): <span class="math display">\[
-\\min_{w,b,\\xi}\\ \\frac{1}{2}\\|w\\|^2 + C\\sum_i \\xi_i\\quad
-\\text{s.t. } y_i(w^Tx_i+b)\\ge 1-\\xi_i,\\ \\xi_i\\ge 0.
+\min_{w,b,\xi}\ \frac{1}{2}\|w\|^2 + C\sum_i \xi_i\quad
+\text{s.t. } y_i(w^Tx_i+b)\ge 1-\xi_i,\ \xi_i\ge 0.
 \]</span> - <span class="math inline">\(C\)</span> kontroluje karę za błędy (trade-off: margines vs.&nbsp;błędna klasyfikacja).</p>
-<p><strong>Uwaga o jądrze</strong>: Zastępujemy <span class="math inline">\(\\langle x,z\\rangle\)</span> funkcją <span class="math inline">\(K(x,z)\)</span> (np. RBF, polynomial).<br>
+<p><strong>Uwaga o jądrze</strong>: Zastępujemy <span class="math inline">\(\langle x,z\rangle\)</span> funkcją <span class="math inline">\(K(x,z)\)</span> (np. RBF, polynomial).<br>
 W dualu pojawia się <strong>tylko</strong> <span class="math inline">\(K(x_i,x_j)\)</span>, więc nie trzeba jawnie odwzorowywać do „przestrzeni cech”.</p>
 </section>
 <section id="svm-na-danych-syntetycznych-linear-rbf-polynomial" class="level3">
