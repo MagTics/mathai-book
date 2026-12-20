@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pl" xml:lang="pl"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Wektory, macierze i tensory pod maską AI – MathAI — Metody matematyczne w systemach sztucznej inteligencji</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/miary-metryki.html" rel="next">
+<link href="../chapters/01-po-co-mathai.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-494df7ee9f4d3fbed323cea6af7dcc0b.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-72163c3d368711bab1136aedcb3bfb8f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Brak wyników",
+    "search-matching-documents-text": "dopasowane dokumenty",
+    "search-copy-link-title": "Kopiuj link do wyszukiwania",
+    "search-hide-matches-text": "Ukryj dodatkowe dopasowania",
+    "search-more-match-text": "więcej dopasowań w tym dokumencie",
+    "search-more-matches-text": "więcej dopasowań w tym dokumencie",
+    "search-clear-button-title": "Wyczyść",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Anuluj",
+    "search-submit-button-title": "Zatwierdź",
+    "search-label": "Szukaj"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/matdydlab.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Przełącz pasek boczny" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/wektory-macierze-tensory.html">Reprezentacja i geometria danych</a></li><li class="breadcrumb-item"><a href="../chapters/wektory-macierze-tensory.html"><span class="chapter-title">Wektory, macierze i tensory pod maską AI</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Przełącz pasek boczny" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Szukaj" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">MathAI — Metody matematyczne w systemach sztucznej inteligencji</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Szukaj"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MathAI</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-po-co-mathai.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Po co MathAI? Jaki jest cel tej książki?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Reprezentacja i geometria danych</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Przełącz sekcję">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/wektory-macierze-tensory.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Wektory, macierze i tensory pod maską AI</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/miary-metryki.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Normy, miary, metryki i podobieństwo</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/wektory-wlasne-ortonormalnosc.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Wartości i wektory własne, ortogonalność i ortonormalność</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/numeryka-macierzowa.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Metody macierzowe i stabilność numeryczna</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/kowariancja-pca-svm.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Kowariancja, PCA i geometria klasyfikacji SVM</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Funkcje i optymalizacja</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Przełącz sekcję">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/funkcje-aktywacji.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Funkcje i funkcje aktywacji</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/gradient-metody-gradientowe.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Gradient i metody gradientowe</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Matematyka mechanizmów AI</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Przełącz sekcję">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-matematyka-warstw-keras.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Matematyka pod maską AI — warstwy Keras</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/grafy-ai.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Teoria grafów i metody grafowe w AI</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Spis treści</h2>
+   
+  <ul>
+  <li><a href="#wektor" id="toc-wektor" class="nav-link active" data-scroll-target="#wektor">1. Wektor</a>
+  <ul class="collapse">
+  <li><a href="#iloczyn-skalarny-jedyny-wzór-który-musicie-znać" id="toc-iloczyn-skalarny-jedyny-wzór-który-musicie-znać" class="nav-link" data-scroll-target="#iloczyn-skalarny-jedyny-wzór-który-musicie-znać">Iloczyn skalarny — jedyny wzór, który musicie znać</a></li>
+  <li><a href="#hook-zróbmy-wyszukiwarkę" id="toc-hook-zróbmy-wyszukiwarkę" class="nav-link" data-scroll-target="#hook-zróbmy-wyszukiwarkę">HOOK — zróbmy wyszukiwarkę</a></li>
+  </ul></li>
+  <li><a href="#macierz" id="toc-macierz" class="nav-link" data-scroll-target="#macierz">2. Macierz</a>
+  <ul class="collapse">
+  <li><a href="#mnożenie-macierzy-przeliczmy-to-razem" id="toc-mnożenie-macierzy-przeliczmy-to-razem" class="nav-link" data-scroll-target="#mnożenie-macierzy-przeliczmy-to-razem">Mnożenie macierzy — przeliczmy to razem</a></li>
+  <li><a href="#po-co-to-komu-warstwa-sieci" id="toc-po-co-to-komu-warstwa-sieci" class="nav-link" data-scroll-target="#po-co-to-komu-warstwa-sieci">Po co to komu? Warstwa sieci</a></li>
+  <li><a href="#pętla-vs-mnożenie-macierzy" id="toc-pętla-vs-mnożenie-macierzy" class="nav-link" data-scroll-target="#pętla-vs-mnożenie-macierzy">Pętla vs mnożenie macierzy</a></li>
+  </ul></li>
+  <li><a href="#tensor-flatten-token" id="toc-tensor-flatten-token" class="nav-link" data-scroll-target="#tensor-flatten-token">3. Tensor, flatten, token</a>
+  <ul class="collapse">
+  <li><a href="#tensor-to-po-prostu-więcej-wymiarów" id="toc-tensor-to-po-prostu-więcej-wymiarów" class="nav-link" data-scroll-target="#tensor-to-po-prostu-więcej-wymiarów">Tensor to po prostu więcej wymiarów</a></li>
+  <li><a href="#flatten-jak-zrobić-z-macierzy-jeden-długi-wektor" id="toc-flatten-jak-zrobić-z-macierzy-jeden-długi-wektor" class="nav-link" data-scroll-target="#flatten-jak-zrobić-z-macierzy-jeden-długi-wektor">Flatten — jak zrobić z macierzy jeden długi wektor</a></li>
+  <li><a href="#token-w-llm" id="toc-token-w-llm" class="nav-link" data-scroll-target="#token-w-llm">Token w LLM</a></li>
+  <li><a href="#token-staje-się-wektorem" id="toc-token-staje-się-wektorem" class="nav-link" data-scroll-target="#token-staje-się-wektorem">Token staje się wektorem</a></li>
+  </ul></li>
+  <li><a href="#softmax-i-uwaga" id="toc-softmax-i-uwaga" class="nav-link" data-scroll-target="#softmax-i-uwaga">4. Softmax i uwaga</a>
+  <ul class="collapse">
+  <li><a href="#softmax-jak-zamienić-liczby-w-prawdopodobieństwa" id="toc-softmax-jak-zamienić-liczby-w-prawdopodobieństwa" class="nav-link" data-scroll-target="#softmax-jak-zamienić-liczby-w-prawdopodobieństwa">Softmax — jak zamienić liczby w prawdopodobieństwa</a></li>
+  <li><a href="#uwaga-rozbierzmy-chatgpt-na-części" id="toc-uwaga-rozbierzmy-chatgpt-na-części" class="nav-link" data-scroll-target="#uwaga-rozbierzmy-chatgpt-na-części">Uwaga — rozbierzmy ChatGPT na części</a></li>
+  </ul></li>
+  <li><a href="#gradient-macierzowo" id="toc-gradient-macierzowo" class="nav-link" data-scroll-target="#gradient-macierzowo">5. Gradient — macierzowo</a>
+  <ul class="collapse">
+  <li><a href="#a-co-się-dzieje-w-warstwie" id="toc-a-co-się-dzieje-w-warstwie" class="nav-link" data-scroll-target="#a-co-się-dzieje-w-warstwie">A co się dzieje w warstwie?</a></li>
+  </ul></li>
+  <li><a href="#dwa-wstrząsy" id="toc-dwa-wstrząsy" class="nav-link" data-scroll-target="#dwa-wstrząsy">6. Dwa wstrząsy</a>
+  <ul class="collapse">
+  <li><a href="#wstrząs-1-ta-sama-matematyka-dwa-różne-wyniki" id="toc-wstrząs-1-ta-sama-matematyka-dwa-różne-wyniki" class="nav-link" data-scroll-target="#wstrząs-1-ta-sama-matematyka-dwa-różne-wyniki">Wstrząs 1: ta sama matematyka, dwa różne wyniki</a></li>
+  <li><a href="#wstrząs-2-kompresja-obrazu" id="toc-wstrząs-2-kompresja-obrazu" class="nav-link" data-scroll-target="#wstrząs-2-kompresja-obrazu">Wstrząs 2: kompresja obrazu</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/wektory-macierze-tensory.html">Reprezentacja i geometria danych</a></li><li class="breadcrumb-item"><a href="../chapters/wektory-macierze-tensory.html"><span class="chapter-title">Wektory, macierze i tensory pod maską AI</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">Wektory, macierze i tensory pod maską AI</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Jak wyszukiwarka porównuje teksty, a model przetwarza partie danych? Rozpoznaj reprezentację danych, przewiduj kształt wyniku i interpretuj wykonywane operacje. Przykłady Python uruchamiaj samodzielnie w notatniku, zaczynając od importów:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="wektor" class="level2">
+<h2 class="anchored" data-anchor-id="wektor">1. Wektor</h2>
+<p>Wektor to po prostu <strong>lista liczb</strong>. Tyle. W ML wektor to opis jednej rzeczy: użytkownika, filmu, słowa.</p>
+<p><span class="math display">\[x = (3,\ 4)\]</span></p>
+<p>Długość wektora: <span class="math display">\[\sqrt{3^2+4^2}=5\]</span>. Nic więcej.</p>
+<p><strong>Po co?</strong> Żeby mierzyć podobieństwo. A podobieństwo w AI to wszystko: rekomendacje, wyszukiwarka, dopasowanie reklamy, rozpoznawanie twarzy.</p>
+<section id="iloczyn-skalarny-jedyny-wzór-który-musicie-znać" class="level3">
+<h3 class="anchored" data-anchor-id="iloczyn-skalarny-jedyny-wzór-który-musicie-znać">Iloczyn skalarny — jedyny wzór, który musicie znać</h3>
+<p><span class="math display">\[x\cdot y = x_1y_1 + x_2y_2 + \dots = \sum_i x_iy_i\]</span></p>
+<p><strong>Zgadnijcie:</strong> co się stanie, gdy policzymy to dla wektorów <code>(1,0,1)</code> i <code>(1,1,0)</code>?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="fl">1.</span>, <span class="fl">0.</span>, <span class="fl">1.</span>])</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.array([<span class="fl">1.</span>, <span class="fl">1.</span>, <span class="fl">0.</span>])</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"iloczyn skalarny ="</span>, x <span class="op">@</span> y)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"po ludzku: 1*1 + 0*1 + 1*0 ="</span>, <span class="dv">1</span><span class="op">*</span><span class="dv">1</span> <span class="op">+</span> <span class="dv">0</span><span class="op">*</span><span class="dv">1</span> <span class="op">+</span> <span class="dv">1</span><span class="op">*</span><span class="dv">0</span>)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Wyszło 1. Ale <strong>1 to jeszcze nie podobieństwo cosinusowe</strong> — zależy od długości wektorów. Dlatego dzielimy:</p>
+<p><span class="math display">\[\cos\theta = \frac{x\cdot y}{\|x\|\,\|y\|}\]</span></p>
+<p><strong>Zgadnijcie:</strong> ile wyniesie dla wektorów <code>(1,0)</code> i <code>(0,1)</code>?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> podobienstwo(a, b):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cosinus kąta. 1 = zgodny kierunek, 0 = prostopadłe, -1 = przeciwne."""</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(a <span class="op">@</span> b <span class="op">/</span> (np.linalg.norm(a) <span class="op">*</span> np.linalg.norm(b)))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"(1,0) vs (0,1)  -&gt;"</span>, <span class="bu">round</span>(podobienstwo(np.array([<span class="fl">1.</span>,<span class="fl">0.</span>]), np.array([<span class="fl">0.</span>,<span class="fl">1.</span>])), <span class="dv">6</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"(1,0) vs (1,0)  -&gt;"</span>, <span class="bu">round</span>(podobienstwo(np.array([<span class="fl">1.</span>,<span class="fl">0.</span>]), np.array([<span class="fl">1.</span>,<span class="fl">0.</span>])), <span class="dv">6</span>))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"(1,0) vs (-1,0) -&gt;"</span>, <span class="bu">round</span>(podobienstwo(np.array([<span class="fl">1.</span>,<span class="fl">0.</span>]), np.array([<span class="op">-</span><span class="fl">1.</span>,<span class="fl">0.</span>])), <span class="dv">6</span>))</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Zero, jeden, minus jeden. <strong>Wniosek:</strong> cosinus mówi, czy wektory wskazują w tę samą stronę. Długość nie ma znaczenia.</p>
+<blockquote class="blockquote">
+<p><strong>To jest cała idea wyszukiwarki semantycznej.</strong> Zamieniamy tekst na wektory, potem szukamy tych o najwyższym cosinusie.</p>
+</blockquote>
+</section>
+<section id="hook-zróbmy-wyszukiwarkę" class="level3">
+<h3 class="anchored" data-anchor-id="hook-zróbmy-wyszukiwarkę">HOOK — zróbmy wyszukiwarkę</h3>
+<p>Mamy 100 000 dokumentów. Każdy to wektor 64 liczb. Zapytanie też jest wektorem.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>dokumenty <span class="op">=</span> rng.normal(size<span class="op">=</span>(<span class="dv">100_000</span>, <span class="dv">64</span>))</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>dokumenty <span class="op">/=</span> np.linalg.norm(dokumenty, axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)   <span class="co"># normalizacja = cosinus</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>zapytanie <span class="op">=</span> rng.normal(size<span class="op">=</span><span class="dv">64</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>zapytanie <span class="op">/=</span> np.linalg.norm(zapytanie)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>wyniki <span class="op">=</span> dokumenty <span class="op">@</span> zapytanie          <span class="co"># JEDNO mnożenie na całą bazę</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>t1 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>najlepsze <span class="op">=</span> np.argsort(wyniki)[::<span class="op">-</span><span class="dv">1</span>][:<span class="dv">3</span>]</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"przeszukano 100 000 dokumentów w </span><span class="sc">{</span>(t1<span class="op">-</span>t0)<span class="op">*</span><span class="dv">1000</span><span class="sc">:.1f}</span><span class="ss"> ms"</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"najlepsze dopasowania:"</span>, najlepsze, <span class="st">"| wyniki:"</span>, wyniki[najlepsze].<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Zapamiętajcie ten moment.</strong> Jedno wektorowe wywołanie porównuje 100 tysięcy dokumentów. Czas zależy od sprzętu i implementacji; wyszukiwarki wektorowe mogą dodatkowo korzystać z indeksów przybliżonych. Pętle wykonuje biblioteka numeryczna.</p>
+</section>
+</section>
+<section id="macierz" class="level2">
+<h2 class="anchored" data-anchor-id="macierz">2. Macierz</h2>
+<p>Macierz to <strong>tabela liczb</strong>. W ML macierz to zbiór danych (wiersze = przykłady, kolumny = cechy) albo wagi sieci.</p>
+<p><span class="math display">\[W = \begin{bmatrix}1&amp;2&amp;3\\4&amp;5&amp;6\end{bmatrix}\]</span></p>
+<section id="mnożenie-macierzy-przeliczmy-to-razem" class="level3">
+<h3 class="anchored" data-anchor-id="mnożenie-macierzy-przeliczmy-to-razem">Mnożenie macierzy — przeliczmy to razem</h3>
+<p>To jedyna operacja, którą musicie umieć przeliczyć ręcznie. Weźmy:</p>
+<p><span class="math display">\[A=\begin{bmatrix}1&amp;2&amp;3\\4&amp;5&amp;6\end{bmatrix}, \qquad B=\begin{bmatrix}1&amp;0\\0&amp;1\\1&amp;1\end{bmatrix}\]</span></p>
+<p>Wynik ma być 2×2. Skąd wiem? <strong>Reguła wymiarów:</strong></p>
+<p><span class="math display">\[(2\times\boxed{3})\;(\boxed{3}\times2) = (2\times2)\]</span></p>
+<p>Te dwie środkowe liczby <strong>muszą być równe</strong>. To jest cała tajemnica.</p>
+<p>Teraz liczymy. Element w wierszu 1, kolumnie 1:</p>
+<p><span class="math display">\[C_{11} = 1\cdot1 + 2\cdot0 + 3\cdot1 = 1 + 0 + 3 = 4\]</span></p>
+<p>Czyli: bierzemy pierwszy wiersz A i pierwszą kolumnę B, mnożymy parami i sumujemy.</p>
+<p><strong>Zgadnijcie resztę:</strong> <span class="math display">\[C_{12} = ?\]</span></p>
+<p><span class="math display">\[C_{12} = 1\cdot0 + 2\cdot1 + 3\cdot1 = 0+2+3 = 5\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> [[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], [<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>]]</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> [[<span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">1</span>]]</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> [[<span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">0</span>]]</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>):</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>):</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        czlony <span class="op">=</span> [A[i][k] <span class="op">*</span> B[k][j] <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)]</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        C[i][j] <span class="op">=</span> <span class="bu">sum</span>(czlony)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"C[</span><span class="sc">{</span>i<span class="op">+</span><span class="dv">1</span><span class="sc">}</span><span class="ss">,</span><span class="sc">{</span>j<span class="op">+</span><span class="dv">1</span><span class="sc">}</span><span class="ss">] = "</span> <span class="op">+</span> <span class="st">" + "</span>.join(<span class="ss">f"</span><span class="sc">{</span>A[i][k]<span class="sc">}</span><span class="ss">*</span><span class="sc">{</span>B[k][j]<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>))</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>              <span class="op">+</span> <span class="ss">f" = </span><span class="sc">{</span>C[i][j]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">C ="</span>, C)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"kontrola:"</span>, (np.array(A) <span class="op">@</span> np.array(B)).tolist() <span class="op">==</span> C)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Ważne:</strong> mnożenie macierzy <strong>nie jest przemienne</strong>. <span class="math display">\[AB \neq BA\]</span>. Czasem <span class="math display">\[BA\]</span> w ogóle nie da się policzyć.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"A @ B da się:"</span>, (np.array(A) <span class="op">@</span> np.array(B)).shape)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"B @ A da się:"</span>, (np.array(B) <span class="op">@</span> np.array(A)).shape)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Ale wyniki są różne — sprawdźcie sami."</span>)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="po-co-to-komu-warstwa-sieci" class="level3">
+<h3 class="anchored" data-anchor-id="po-co-to-komu-warstwa-sieci">Po co to komu? Warstwa sieci</h3>
+<p>Sieć neuronowa robi dokładnie to:</p>
+<p><span class="math display">\[y = Wx + b\]</span></p>
+<p>gdzie <span class="math display">\[W\]</span> to wagi, <span class="math display">\[x\]</span> to wejście, <span class="math display">\[b\]</span> to przesunięcie. <strong>Jedno mnożenie macierzy i jedno dodanie.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> np.array([[<span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.8</span>],</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>              [<span class="fl">0.1</span>,  <span class="fl">0.9</span>, <span class="op">-</span><span class="fl">0.2</span>]])    <span class="co"># 2 neurony, 3 wejścia</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.array([<span class="fl">0.1</span>, <span class="op">-</span><span class="fl">0.1</span>])</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="fl">1.0</span>, <span class="fl">0.5</span>, <span class="op">-</span><span class="fl">1.5</span>])        <span class="co"># jeden przykład, 3 cechy</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"y ="</span>, W <span class="op">@</span> x <span class="op">+</span> b)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A teraz <strong>sztuczka</strong>. Zamiast jednego przykładu, wsadźmy 1000. Kod się nie zmienia.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.random.randn(<span class="dv">1000</span>, <span class="dv">3</span>)          <span class="co"># 1000 przykładów</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>Y <span class="op">=</span> X <span class="op">@</span> W.T <span class="op">+</span> b                       <span class="co"># (1000,3) @ (3,2) -&gt; (1000,2)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"kształt wyniku:"</span>, Y.shape)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Dlaczego <code>W.T</code>?</strong> Bo reguła wymiarów: <span class="math display">\[(1000\times3)(3\times2)\]</span>. Ta dwójka po środku musi się zgadzać.</p>
+<blockquote class="blockquote">
+<p><strong>Kluczowe:</strong> ten sam kod dla 1 i dla 1000 przykładów. Dlatego w ML nie piszemy pętli — piszemy <code>X @ W.T</code>. Dlatego istnieją GPU. <strong>To jest cała różnica między kodem studenta a kodem produkcyjnym.</strong></p>
+</blockquote>
+</section>
+<section id="pętla-vs-mnożenie-macierzy" class="level3">
+<h3 class="anchored" data-anchor-id="pętla-vs-mnożenie-macierzy">Pętla vs mnożenie macierzy</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">300</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.random.randn(n, n)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> np.random.randn(n, n)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>C1 <span class="op">=</span> np.zeros((n, n))</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        C1[i, j] <span class="op">=</span> np.dot(A[i], B[:, j])</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>t1 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>t2 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>C2 <span class="op">=</span> A <span class="op">@</span> B</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>t3 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"podwójna pętla: </span><span class="sc">{</span>t1<span class="op">-</span>t0<span class="sc">:.2f}</span><span class="ss"> s"</span>)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"jedno @       : </span><span class="sc">{</span>t3<span class="op">-</span>t2<span class="sc">:.4f}</span><span class="ss"> s"</span>)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"przyspieszenie: </span><span class="sc">{</span><span class="bu">int</span>((t1<span class="op">-</span>t0)<span class="op">/</span>(t3<span class="op">-</span>t2))<span class="sc">}</span><span class="ss">x"</span>)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"wynik identyczny:"</span>, np.allclose(C1, C2))</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Ta sama matematyka, 1000 razy szybciej. <strong>Dlatego uczymy się zapisu macierzowego.</strong></p>
+</section>
+</section>
+<section id="tensor-flatten-token" class="level2">
+<h2 class="anchored" data-anchor-id="tensor-flatten-token">3. Tensor, flatten, token</h2>
+<section id="tensor-to-po-prostu-więcej-wymiarów" class="level3">
+<h3 class="anchored" data-anchor-id="tensor-to-po-prostu-więcej-wymiarów">Tensor to po prostu więcej wymiarów</h3>
+<p>Wektor = lista. Macierz = tabela. Tensor = cokolwiek więcej. Obraz to tensor <code>(wysokość, szerokość, kanały)</code>.</p>
+</section>
+<section id="flatten-jak-zrobić-z-macierzy-jeden-długi-wektor" class="level3">
+<h3 class="anchored" data-anchor-id="flatten-jak-zrobić-z-macierzy-jeden-długi-wektor">Flatten — jak zrobić z macierzy jeden długi wektor</h3>
+<p>Klasyfikator gęsty potrzebuje <strong>jednego wektora cech</strong>, a nie macierzy. Więc macierz trzeba rozciągnąć w linię.</p>
+<p><span class="math display">\[A = \begin{bmatrix}1&amp;2&amp;3&amp;4\\5&amp;6&amp;7&amp;8\\9&amp;10&amp;11&amp;12\end{bmatrix} \;\longrightarrow\; (1,2,3,4,5,6,7,8,9,10,11,12)\]</span></p>
+<p>Idziemy <strong>wierszami</strong>, od lewej do prawej. Tyle.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">13</span>).reshape(<span class="dv">3</span>, <span class="dv">4</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"macierz:</span><span class="ch">\n</span><span class="st">"</span>, A)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">wektor:"</span>, A.ravel(), <span class="st">"| długość:"</span>, <span class="bu">len</span>(A.ravel()))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Gdzie trafił element z wiersza 1, kolumny 2?</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">A[1,2] ="</span>, A[<span class="dv">1</span>, <span class="dv">2</span>], <span class="st">"-&gt; pozycja w wektorze:"</span>, <span class="dv">1</span><span class="op">*</span><span class="dv">4</span> <span class="op">+</span> <span class="dv">2</span>, <span class="st">"= 6"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"sprawdzenie:"</span>, A.ravel()[<span class="dv">6</span>])</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Zgadnijcie:</strong> dlaczego <code>A.ravel()[6]</code>, a nie <code>[5]</code>?</p>
+<p>Bo liczymy od zera, a wiersz 1 to drugi wiersz. Wzór: <code>wiersz * liczba_kolumn + kolumna</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ta sama macierz, ale czytana kolumnami — inny wektor!</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"wierszami:"</span>, A.ravel(order<span class="op">=</span><span class="st">"C"</span>))</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"kolumnami:"</span>, A.ravel(order<span class="op">=</span><span class="st">"F"</span>))</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>To nie jest ciekawostka.</strong> To najczęstszy błąd produkcyjny: obraz zapisany jako <code>(H, W, C)</code> i jako <code>(C, H, W)</code> daje dwa zupełnie różne wektory. Model uczy się czegoś innego, a nikt nie widzi błędu, bo kształty się zgadzają.</p>
+</section>
+<section id="token-w-llm" class="level3">
+<h3 class="anchored" data-anchor-id="token-w-llm">Token w LLM</h3>
+<p><strong>Token to kawałek tekstu</strong>, nie litera i nie słowo. Tokenizer dzieli tekst na fragmenty, które często występują w danych treningowych.</p>
+<p><span class="math display">\[(\text{tekst}) \to (\text{kawałki}) \to (\text{numery})\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>slownik <span class="op">=</span> {<span class="st">"&lt;pad&gt;"</span>: <span class="dv">0</span>, <span class="st">"&lt;unk&gt;"</span>: <span class="dv">1</span>, <span class="st">"kot"</span>: <span class="dv">4</span>, <span class="st">"siedzi"</span>: <span class="dv">5</span>, <span class="st">"na"</span>: <span class="dv">6</span>, <span class="st">"macie"</span>: <span class="dv">7</span>,</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>           <span class="st">"pie"</span>: <span class="dv">8</span>, <span class="st">"sa"</span>: <span class="dv">9</span>, <span class="st">"ek"</span>: <span class="dv">10</span>}</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>tekst <span class="op">=</span> <span class="st">"kot siedzi na macie"</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>kawalki <span class="op">=</span> tekst.split()</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>numery <span class="op">=</span> [slownik.get(k, <span class="dv">1</span>) <span class="cf">for</span> k <span class="kw">in</span> kawalki]</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"tekst   :"</span>, tekst, <span class="st">"| znaków:"</span>, <span class="bu">len</span>(tekst))</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"kawałki :"</span>, kawalki, <span class="st">"| kawałków:"</span>, <span class="bu">len</span>(kawalki))</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"numery  :"</span>, numery)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">1 token to średnio"</span>, <span class="bu">round</span>(<span class="bu">len</span>(tekst)<span class="op">/</span><span class="bu">len</span>(kawalki), <span class="dv">1</span>), <span class="st">"znaku"</span>)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>A co, jeśli słowo nie ma w słowniku?</strong> Rozbijamy na mniejsze kawałki:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rozbij(slowo, slownik):</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    wynik, i <span class="op">=</span> [], <span class="dv">0</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> i <span class="op">&lt;</span> <span class="bu">len</span>(slowo):</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> dl <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(slowo) <span class="op">-</span> i, <span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>):</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> slowo[i:i<span class="op">+</span>dl] <span class="kw">in</span> slownik:</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>                wynik.append(slowo[i:i<span class="op">+</span>dl])<span class="op">;</span> i <span class="op">+=</span> dl<span class="op">;</span> <span class="cf">break</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>            wynik.append(<span class="st">"&lt;unk&gt;"</span>)<span class="op">;</span> i <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> wynik</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s <span class="kw">in</span> [<span class="st">"piesek"</span>, <span class="st">"kot"</span>]:</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">:8s}</span><span class="ss"> -&gt; </span><span class="sc">{</span>rozbij(s, slownik)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<blockquote class="blockquote">
+<p><strong>Dlaczego to ważne:</strong> po polsku jeden token to ok. 2–3 znaki, po angielsku ok. 4. Ta sama treść po polsku zajmuje <strong>półtora raza więcej tokenów</strong> — czyli drożej i szybciej kończy się limit kontekstu.</p>
+</blockquote>
+</section>
+<section id="token-staje-się-wektorem" class="level3">
+<h3 class="anchored" data-anchor-id="token-staje-się-wektorem">Token staje się wektorem</h3>
+<p>Numer tokenu to jeszcze nie znaczenie. Model zamienia go na wektor, biorąc <strong>odpowiedni wiersz z tabeli</strong>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>E <span class="op">=</span> np.random.randn(<span class="dv">11</span>, <span class="dv">4</span>)     <span class="co"># tabela: 11 tokenów, każdy opisany 4 liczbami</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>id_tokenu <span class="op">=</span> <span class="dv">4</span>                  <span class="co"># "kot"</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"wektor dla tokenu 'kot':"</span>, E[id_tokenu])</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A teraz rzecz, którą warto zobaczyć raz w życiu — <strong>to jest mnożenie macierzy</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>one_hot <span class="op">=</span> np.zeros(<span class="dv">11</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>one_hot[id_tokenu] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"one_hot :"</span>, one_hot)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"one_hot @ E ="</span>, one_hot <span class="op">@</span> E)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"E[4]        ="</span>, E[id_tokenu])</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"identyczne  :"</span>, np.allclose(one_hot <span class="op">@</span> E, E[id_tokenu]))</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Mnożenie przez wektor z zerami i jedną jedynką <strong>wybiera wiersz</strong>. W praktyce się tego nie mnoży, tylko indeksuje — ale to jest to samo.</p>
+</section>
+</section>
+<section id="softmax-i-uwaga" class="level2">
+<h2 class="anchored" data-anchor-id="softmax-i-uwaga">4. Softmax i uwaga</h2>
+<section id="softmax-jak-zamienić-liczby-w-prawdopodobieństwa" class="level3">
+<h3 class="anchored" data-anchor-id="softmax-jak-zamienić-liczby-w-prawdopodobieństwa">Softmax — jak zamienić liczby w prawdopodobieństwa</h3>
+<p>Model produkuje dowolne liczby. Chcemy, żeby sumowały się do 1.</p>
+<p><span class="math display">\[\text{softmax}(z)_i = \frac{e^{z_i}}{\sum_j e^{z_j}}\]</span></p>
+<p><strong>Przeliczmy to na tablicy</strong> dla <span class="math display">\[z = (1, 2, 3)\]</span>:</p>
+<p><strong>Krok 1.</strong> <span class="math display">\[e^1 = 2{,}718,\quad e^2 = 7{,}389,\quad e^3 = 20{,}086\]</span></p>
+<p><strong>Krok 2.</strong> suma <span class="math display">\[= 30{,}193\]</span></p>
+<p><strong>Krok 3.</strong> dzielimy: <span class="math display">\[(0{,}090,\ 0{,}245,\ 0{,}665)\]</span></p>
+<p><strong>Krok 4.</strong> sprawdzamy: suma <span class="math display">\[= 1{,}000\]</span> ✓</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> np.array([<span class="fl">1.</span>, <span class="fl">2.</span>, <span class="fl">3.</span>])</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Krok 1: e^z  ="</span>, np.exp(z).<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Krok 2: suma ="</span>, <span class="bu">round</span>(np.exp(z).<span class="bu">sum</span>(), <span class="dv">3</span>))</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Krok 3: wynik="</span>, (np.exp(z) <span class="op">/</span> np.exp(z).<span class="bu">sum</span>()).<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Krok 4: suma ="</span>, <span class="bu">round</span>((np.exp(z) <span class="op">/</span> np.exp(z).<span class="bu">sum</span>()).<span class="bu">sum</span>(), <span class="dv">6</span>))</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Większa liczba → większe prawdopodobieństwo. W matematyce dla skończonych logitów wynik jest dodatni; w arytmetyce zmiennoprzecinkowej może zaokrąglić się do zera.</p>
+</section>
+<section id="uwaga-rozbierzmy-chatgpt-na-części" class="level3">
+<h3 class="anchored" data-anchor-id="uwaga-rozbierzmy-chatgpt-na-części">Uwaga — rozbierzmy ChatGPT na części</h3>
+<p>To jest cały mechanizm, który sprawia, że ChatGPT “czyta ze zrozumieniem”:</p>
+<p><span class="math display">\[\text{uwaga}(Q,K,V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d}}\right)V\]</span></p>
+<p>Wygląda strasznie. To są <strong>trzy mnożenia macierzy</strong>. Rozbierzemy to na trzy słowa (T=3) i dwie liczby na token.</p>
+<p><strong>Krok 1.</strong> Każdy token ma wektor zapytania Q, klucza K i wartości V. Bierzemy je od siebie.</p>
+<p><strong>Krok 2.</strong> Mnożymy <span class="math display">\[Q\]</span> przez <span class="math display">\[K^\top\]</span> — czyli <strong>każde zapytanie porównujemy z każdym kluczem</strong>. To jest iloczyn skalarny, ten sam co na początku wykładu.</p>
+<p><span class="math display">\[QK^\top = \begin{bmatrix}1&amp;0&amp;1\\0&amp;1&amp;1\\1&amp;1&amp;2\end{bmatrix}\]</span></p>
+<p><strong>Krok 3.</strong> Dzielimy przez <span class="math display">\[\sqrt{2}\]</span>, żeby liczby nie eksplodowały.</p>
+<p><strong>Krok 4.</strong> Softmax — zamieniamy na wagi. Wiersz 1: <span class="math display">\[(0{,}40,\ 0{,}20,\ 0{,}40)\]</span>.</p>
+<p><strong>Krok 5.</strong> Mnożymy wagi przez <span class="math display">\[V\]</span> — dostajemy <strong>ważoną mieszankę</strong>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> softmax(M):</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    e <span class="op">=</span> np.exp(M <span class="op">-</span> M.<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> e <span class="op">/</span> e.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> K <span class="op">=</span> V <span class="op">=</span> np.array([[<span class="fl">1.</span>, <span class="fl">0.</span>], [<span class="fl">0.</span>, <span class="fl">1.</span>], [<span class="fl">1.</span>, <span class="fl">1.</span>]])</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Krok 2: Q @ K.T =</span><span class="ch">\n</span><span class="st">"</span>, (Q <span class="op">@</span> K.T).astype(<span class="bu">int</span>))</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Krok 3: dzielimy przez sqrt(2) =</span><span class="ch">\n</span><span class="st">"</span>, (Q <span class="op">@</span> K.T <span class="op">/</span> np.sqrt(d)).<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> softmax(Q <span class="op">@</span> K.T <span class="op">/</span> np.sqrt(d))</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Krok 4: wagi uwagi =</span><span class="ch">\n</span><span class="st">"</span>, A.<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"każdy wiersz sumuje się do 1:"</span>, A.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>).<span class="bu">round</span>(<span class="dv">6</span>))</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>wynik <span class="op">=</span> A <span class="op">@</span> V</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Krok 5: wynik =</span><span class="ch">\n</span><span class="st">"</span>, wynik.<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Popatrzcie na wiersze macierzy wag.</strong> Każdy sumuje się do 1. To znaczy: każdy token decyduje, <strong>na co patrzeć</strong>, i rozdziela swoją uwagę. Wiersz 1 patrzy na tokeny 1 i 3 po 40%, na token 2 po 20%.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">5</span>, <span class="dv">4</span>))</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>ax.imshow(A, cmap<span class="op">=</span><span class="st">"YlOrRd"</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"na co patrzy (token)"</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"który token patrzy"</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Macierz uwagi — każdy wiersz to rozdzielenie uwagi"</span>)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>        ax.text(j, i, <span class="ss">f"</span><span class="sc">{</span>A[i,j]<span class="sc">:.2f}</span><span class="ss">"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<blockquote class="blockquote">
+<p><strong>To jest cała “inteligencja” modelu językowego.</strong> Trzy mnożenia macierzy. Nic więcej. To, co sprawia wrażenie rozumienia, to fakt, że tych mechanizmów jest w modelu kilkaset, ułożonych jedna na drugiej.</p>
+</blockquote>
+</section>
+</section>
+<section id="gradient-macierzowo" class="level2">
+<h2 class="anchored" data-anchor-id="gradient-macierzowo">5. Gradient — macierzowo</h2>
+<p>Na Waszym wykładzie o gradiencie poznaliście regułę łańcuchową i metodę gradientową. Teraz tylko <strong>przekładamy to na macierze</strong>.</p>
+<p>Jedyny wzór, który musicie zapamiętać, dotyczy funkcji błędu <span class="math display">\[f(x)=\|Ax-b\|^2\]</span>:</p>
+<p><span class="math display">\[\nabla f = 2A^\top(Ax-b)\]</span></p>
+<p><strong>Skąd <span class="math display">\[A^\top\]</span>?</strong> Bo gradient musi wrócić z przestrzeni wyników do przestrzeni parametrów. <span class="math display">\[A\]</span> idzie tam, <span class="math display">\[A^\top\]</span> wraca.</p>
+<p><strong>Przeliczmy to.</strong> <span class="math display">\[A=\begin{bmatrix}1&amp;0\\1&amp;1\\1&amp;2\end{bmatrix}\]</span>, <span class="math display">\[x=(0,1)\]</span>, <span class="math display">\[b=(1,2,3)\]</span>.</p>
+<p><strong>Krok 1.</strong> <span class="math display">\[Ax = (0,\ 1,\ 2)\]</span> <strong>Krok 2.</strong> błąd <span class="math display">\[r = Ax-b = (-1,\ -1,\ -1)\]</span> <strong>Krok 3.</strong> <span class="math display">\[A^\top r = (1(-1)+1(-1)+1(-1),\ 0(-1)+1(-1)+2(-1)) = (-3,\ -3)\]</span> <strong>Krok 4.</strong> gradient <span class="math display">\[= 2\cdot(-3,-3) = (-6,\ -6)\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="fl">1.</span>, <span class="fl">0.</span>], [<span class="fl">1.</span>, <span class="fl">1.</span>], [<span class="fl">1.</span>, <span class="fl">2.</span>]])</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="fl">0.</span>, <span class="fl">1.</span>])<span class="op">;</span> b <span class="op">=</span> np.array([<span class="fl">1.</span>, <span class="fl">2.</span>, <span class="fl">3.</span>])</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Krok 1: Ax  ="</span>, A <span class="op">@</span> x)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> A <span class="op">@</span> x <span class="op">-</span> b</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Krok 2: błąd="</span>, r)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Krok 3: A^T r ="</span>, A.T <span class="op">@</span> r)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Krok 4: grad  ="</span>, <span class="dv">2</span> <span class="op">*</span> A.T <span class="op">@</span> r)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Sprawdzenie: czy to naprawdę gradient? Porównajmy z metodą numeryczną.</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> <span class="kw">lambda</span> v: np.<span class="bu">sum</span>((A <span class="op">@</span> v <span class="op">-</span> b) <span class="op">**</span> <span class="dv">2</span>)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>eps <span class="op">=</span> <span class="fl">1e-6</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>num <span class="op">=</span> np.array([(f(x <span class="op">+</span> eps<span class="op">*</span>np.eye(<span class="dv">2</span>)[i]) <span class="op">-</span> f(x <span class="op">-</span> eps<span class="op">*</span>np.eye(<span class="dv">2</span>)[i]))<span class="op">/</span>(<span class="dv">2</span><span class="op">*</span>eps) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>)])</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">numerycznie:"</span>, num.<span class="bu">round</span>(<span class="dv">6</span>))</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"zgadza się :"</span>, np.allclose(<span class="dv">2</span><span class="op">*</span>A.T<span class="op">@</span>r, num, atol<span class="op">=</span><span class="fl">1e-4</span>))</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="a-co-się-dzieje-w-warstwie" class="level3">
+<h3 class="anchored" data-anchor-id="a-co-się-dzieje-w-warstwie">A co się dzieje w warstwie?</h3>
+<p>W warstwie liczymy gradient po wagach. Wynik to <strong>iloczyn zewnętrzny</strong>:</p>
+<p><span class="math display">\[\frac{\partial L}{\partial W} = \delta \cdot x^\top\]</span></p>
+<p>gdzie <span class="math display">\[\delta\]</span> to błąd przychodzący z góry. To dlatego <code>dW</code> ma taki sam kształt jak <code>W</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="fl">2.</span>, <span class="op">-</span><span class="fl">1.</span>])</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>delta <span class="op">=</span> np.array([<span class="fl">1.</span>, <span class="op">-</span><span class="fl">1.</span>])</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>dW <span class="op">=</span> np.outer(delta, x)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"dW =</span><span class="ch">\n</span><span class="st">"</span>, dW, <span class="st">"| kształt:"</span>, dW.shape)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Wiersz 1: błąd 1 razy wejście"</span>, x, <span class="st">"="</span>, delta[<span class="dv">0</span>] <span class="op">*</span> x)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Wiersz 2: błąd -1 razy wejście"</span>, x, <span class="st">"="</span>, delta[<span class="dv">1</span>] <span class="op">*</span> x)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Prosto: każdy neuron dostaje swój błąd pomnożony przez wejście. I tak działa cały backprop — łańcuch takich mnożeń, od końca do początku.</p>
+</section>
+</section>
+<section id="dwa-wstrząsy" class="level2">
+<h2 class="anchored" data-anchor-id="dwa-wstrząsy">6. Dwa wstrząsy</h2>
+<section id="wstrząs-1-ta-sama-matematyka-dwa-różne-wyniki" class="level3">
+<h3 class="anchored" data-anchor-id="wstrząs-1-ta-sama-matematyka-dwa-różne-wyniki">Wstrząs 1: ta sama matematyka, dwa różne wyniki</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="fl">1.</span>, <span class="fl">1.</span>], [<span class="fl">1.</span>, <span class="fl">1.0001</span>]])</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="fl">1.</span>, <span class="fl">1.</span>])</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> A <span class="op">@</span> x</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"dokładnie:  x ="</span>, np.linalg.solve(A, b).<span class="bu">round</span>(<span class="dv">6</span>))</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Zaburzamy b o jedną miliardową</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>b2 <span class="op">=</span> b <span class="op">+</span> np.array([<span class="fl">1e-8</span>, <span class="op">-</span><span class="fl">1e-8</span>])</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"po zaburzeniu: x ="</span>, np.linalg.solve(A, b2).<span class="bu">round</span>(<span class="dv">6</span>))</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Zaburzenie błędu:"</span>, <span class="ss">f"</span><span class="sc">{</span>np<span class="sc">.</span>linalg<span class="sc">.</span>norm(b2<span class="op">-</span>b)<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Zmiana wyniku    :"</span>, <span class="ss">f"</span><span class="sc">{</span>np<span class="sc">.</span>linalg<span class="sc">.</span>norm(np.linalg.solve(A,b2)<span class="op">-</span>x)<span class="sc">:.1e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Zaburzenie o <span class="math display">\[10^{-8}\]</span> zmienia wynik o tysiące razy więcej. <strong>To jest uwarunkowanie.</strong> Dwie prawie identyczne macierze mogą dawać dziesiątki razy różne wyniki. Dlatego w ML standaryzujemy dane i dodajemy regularyzację.</p>
+</section>
+<section id="wstrząs-2-kompresja-obrazu" class="level3">
+<h3 class="anchored" data-anchor-id="wstrząs-2-kompresja-obrazu">Wstrząs 2: kompresja obrazu</h3>
+<p><strong>Zgadnijcie:</strong> ile informacji z obrazu można wyrzucić, żeby nadal go rozpoznać?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>obraz <span class="op">=</span> np.outer(np.sin(np.arange(<span class="dv">200</span>)<span class="op">/</span><span class="dv">15</span>), np.cos(np.arange(<span class="dv">200</span>)<span class="op">/</span><span class="dv">20</span>))</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>obraz <span class="op">+=</span> np.random.default_rng(<span class="dv">0</span>).normal(<span class="dv">0</span>, <span class="fl">0.15</span>, (<span class="dv">200</span>, <span class="dv">200</span>))</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>U, s, Vt <span class="op">=</span> np.linalg.svd(obraz)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> odtworz(k):</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> U[:, :k] <span class="op">@</span> np.diag(s[:k]) <span class="op">@</span> Vt[:k, :]</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">4</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="dv">3</span>))</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, k <span class="kw">in</span> <span class="bu">zip</span>(axes, [<span class="dv">3</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">200</span>]):</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    ax.imshow(odtworz(k), cmap<span class="op">=</span><span class="st">"gray"</span>)<span class="op">;</span> ax.set_title(<span class="ss">f"k = </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">"</span>)<span class="op">;</span> ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Ile składowych potrzebuje obraz, żeby był rozpoznawalny?"</span>)</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> [<span class="dv">3</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">200</span>]:</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"k = </span><span class="sc">{</span>k<span class="sc">:3d}</span><span class="ss"> | zużywa </span><span class="sc">{</span><span class="dv">2</span><span class="op">*</span>k<span class="op">*</span><span class="dv">200</span><span class="sc">:6d}</span><span class="ss"> liczb z 40000 (</span><span class="sc">{</span><span class="dv">200</span><span class="op">*</span><span class="dv">2</span><span class="op">*</span>k<span class="op">/</span><span class="dv">40000</span><span class="sc">:.1%}</span><span class="ss">)"</span>)</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Przy <span class="math display">\[k=10\]</span> mamy 5% oryginalnych danych i obraz jest czytelny. <strong>To jest kompresja, to jest PCA, to jest LoRA</strong> — jedna rzecz pod trzema nazwami.</p>
+<div class="self-check">
+<p><strong>MathAI Self-check.</strong> Dwa niezerowe wektory są proporcjonalne dodatnim współczynnikiem. Czy iloczyn skalarny i cosinus zawsze pozostają takie same przy skalowaniu jednego z nich?</p>
+<details>
+<summary>
+Sprawdź odpowiedź
+</summary>
+<p>Cosinus nie zmienia się, a iloczyn skalarny skaluje się wraz z wektorem. Wybór miary zależy od tego, czy wielkość wektora ma nieść informację.</p>
+</details>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Skopiowano!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Skopiowano!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/01-po-co-mathai.html" class="pagination-link" aria-label="Po co MathAI? Jaki jest cel tej książki?">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Po co MathAI? Jaki jest cel tej książki?</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/miary-metryki.html" class="pagination-link" aria-label="Normy, miary, metryki i podobieństwo">
+        <span class="nav-page-text"><span class="chapter-title">Normy, miary, metryki i podobieństwo</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pl" xml:lang="pl"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Matematyka pod maską AI — warstwy Keras – MathAI — Metody matematyczne w systemach sztucznej inteligencji</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/grafy-ai.html" rel="next">
+<link href="../chapters/gradient-metody-gradientowe.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-494df7ee9f4d3fbed323cea6af7dcc0b.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-72163c3d368711bab1136aedcb3bfb8f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Brak wyników",
+    "search-matching-documents-text": "dopasowane dokumenty",
+    "search-copy-link-title": "Kopiuj link do wyszukiwania",
+    "search-hide-matches-text": "Ukryj dodatkowe dopasowania",
+    "search-more-match-text": "więcej dopasowań w tym dokumencie",
+    "search-more-matches-text": "więcej dopasowań w tym dokumencie",
+    "search-clear-button-title": "Wyczyść",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Anuluj",
+    "search-submit-button-title": "Zatwierdź",
+    "search-label": "Szukaj"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/matdydlab.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Przełącz pasek boczny" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/02-matematyka-warstw-keras.html">Matematyka mechanizmów AI</a></li><li class="breadcrumb-item"><a href="../chapters/02-matematyka-warstw-keras.html"><span class="chapter-title">Matematyka pod maską AI — warstwy Keras</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Przełącz pasek boczny" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Szukaj" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">MathAI — Metody matematyczne w systemach sztucznej inteligencji</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Szukaj"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MathAI</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-po-co-mathai.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Po co MathAI? Jaki jest cel tej książki?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Reprezentacja i geometria danych</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Przełącz sekcję">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/wektory-macierze-tensory.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Wektory, macierze i tensory pod maską AI</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/miary-metryki.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Normy, miary, metryki i podobieństwo</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/wektory-wlasne-ortonormalnosc.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Wartości i wektory własne, ortogonalność i ortonormalność</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/numeryka-macierzowa.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Metody macierzowe i stabilność numeryczna</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/kowariancja-pca-svm.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Kowariancja, PCA i geometria klasyfikacji SVM</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Funkcje i optymalizacja</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Przełącz sekcję">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/funkcje-aktywacji.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Funkcje i funkcje aktywacji</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/gradient-metody-gradientowe.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Gradient i metody gradientowe</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Matematyka mechanizmów AI</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Przełącz sekcję">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-matematyka-warstw-keras.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Matematyka pod maską AI — warstwy Keras</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/grafy-ai.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Teoria grafów i metody grafowe w AI</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Spis treści</h2>
+   
+  <ul>
+  <li><a href="#plan-i-efekty-uczenia-się" id="toc-plan-i-efekty-uczenia-się" class="nav-link active" data-scroll-target="#plan-i-efekty-uczenia-się">Plan i efekty uczenia się</a></li>
+  <li><a href="#basics" id="toc-basics" class="nav-link" data-scroll-target="#basics">1. Reprezentacja danych – od skalara do tensora</a>
+  <ul class="collapse">
+  <li><a href="#skalar-wektor-macierz" id="toc-skalar-wektor-macierz" class="nav-link" data-scroll-target="#skalar-wektor-macierz">1.1. Skalar, wektor, macierz</a></li>
+  <li><a href="#tensor-i-kanały-obrazu" id="toc-tensor-i-kanały-obrazu" class="nav-link" data-scroll-target="#tensor-i-kanały-obrazu">1.2. Tensor i kanały obrazu</a></li>
+  <li><a href="#partia-danych-i-oś-próbek" id="toc-partia-danych-i-oś-próbek" class="nav-link" data-scroll-target="#partia-danych-i-oś-próbek">1.3. Partia danych i oś próbek</a></li>
+  </ul></li>
+  <li><a href="#dense" id="toc-dense" class="nav-link" data-scroll-target="#dense">2. Dense – przekształcenia liniowe i afiniczne</a></li>
+  <li><a href="#vectors" id="toc-vectors" class="nav-link" data-scroll-target="#vectors">3. Iloczyn skalarny i geometria wektorów</a></li>
+  <li><a href="#conv" id="toc-conv" class="nav-link" data-scroll-target="#conv">4. Conv1D i Conv2D – filtrowanie danych</a>
+  <ul class="collapse">
+  <li><a href="#od-różnicy-wartości-do-operatora" id="toc-od-różnicy-wartości-do-operatora" class="nav-link" data-scroll-target="#od-różnicy-wartości-do-operatora">4.1. Od różnicy wartości do operatora</a></li>
+  <li><a href="#filtrowanie-obrazu" id="toc-filtrowanie-obrazu" class="nav-link" data-scroll-target="#filtrowanie-obrazu">4.2. Filtrowanie obrazu</a></li>
+  </ul></li>
+  <li><a href="#pool" id="toc-pool" class="nav-link" data-scroll-target="#pool">5. Pooling – agregacja i utrata informacji</a></li>
+  <li><a href="#tensor" id="toc-tensor" class="nav-link" data-scroll-target="#tensor">6. Flatten, Reshape, Permute – indeksowanie tensorów</a></li>
+  <li><a href="#activation" id="toc-activation" class="nav-link" data-scroll-target="#activation">7. Funkcje aktywacji i składanie przekształceń</a></li>
+  <li><a href="#other" id="toc-other" class="nav-link" data-scroll-target="#other">8. Dodawanie, mnożenie i łączenie danych</a></li>
+  <li><a href="#attention" id="toc-attention" class="nav-link" data-scroll-target="#attention">9. Mechanizm uwagi – matematyka porównywania danych</a>
+  <ul class="collapse">
+  <li><a href="#po-co-porównywać-wektory" id="toc-po-co-porównywać-wektory" class="nav-link" data-scroll-target="#po-co-porównywać-wektory">9.1. Po co porównywać wektory?</a></li>
+  <li><a href="#zapis-macierzowy" id="toc-zapis-macierzowy" class="nav-link" data-scroll-target="#zapis-macierzowy">9.2. Zapis macierzowy</a></li>
+  </ul></li>
+  <li><a href="#pipeline" id="toc-pipeline" class="nav-link" data-scroll-target="#pipeline">10. Składanie operatorów – przepływ danych</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">11. Podsumowanie – od oczekiwanego efektu do operacji</a></li>
+  <li><a href="#extra" id="toc-extra" class="nav-link" data-scroll-target="#extra">Dodatek A. Probabilistyka i statystyka</a></li>
+  <li><a href="#dodatek-b.-analiza-sygnałów-do-dalszej-nauki" id="toc-dodatek-b.-analiza-sygnałów-do-dalszej-nauki" class="nav-link" data-scroll-target="#dodatek-b.-analiza-sygnałów-do-dalszej-nauki">Dodatek B. Analiza sygnałów – do dalszej nauki</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/02-matematyka-warstw-keras.html">Matematyka mechanizmów AI</a></li><li class="breadcrumb-item"><a href="../chapters/02-matematyka-warstw-keras.html"><span class="chapter-title">Matematyka pod maską AI — warstwy Keras</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">Matematyka pod maską AI — warstwy Keras</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="plan-i-efekty-uczenia-się" class="level2">
+<h2 class="anchored" data-anchor-id="plan-i-efekty-uczenia-się">Plan i efekty uczenia się</h2>
+<p>Celem materiału jest rozpoznawanie metod matematycznych wykorzystywanych w warstwach sieci neuronowych.</p>
+<p>Keras służy do weryfikacji obliczeń, nie jest głównym przedmiotem wykładu.</p>
+<p>Celem jest wyrobienie intuicji: jakie mam dane, co chcę otrzymać, jakiej operacji potrzebuję i którą warstwę mogę wykorzystać. Nie wymagam tu formalnych dowodów.</p>
+<p>Po pracy z materiałem student powinien potrafić rozpoznać operator, obliczyć jego wynik, ocenić liniowość i utratę informacji oraz powiązać zapis matematyczny z efektem uzyskanym w implementacji.</p>
+<p>Zawartość: <a href="#basics">podstawy tensorów</a>, <a href="#dense">algebra liniowa</a>, <a href="#vectors">geometria wektorów</a>, <a href="#conv">filtrowanie</a>, <a href="#pool">redukcja</a>, <a href="#tensor">zmiana organizacji danych</a>, <a href="#activation">funkcje</a>, <a href="#other">operacje na danych</a>, <a href="#attention">mechanizm uwagi</a>, <a href="#pipeline">składanie operacji</a>, <a href="#extra">materiał dodatkowy</a>, <a href="#summary">podsumowanie</a>.</p>
+<div class="note">
+<p>W eksperymentach nie jest uruchamiany Keras: JavaScript oblicza bezpośrednio wartości wynikające ze wzorów. W demonstracjach wartości parametrów podajemy ręcznie, zamiast wyznaczać je w procesie uczenia modelu.</p>
+<p>Kody Python przeznaczone są do samodzielnego uruchomienia z Keras 3 i skonfigurowanym backendem TensorFlow.</p>
+</div>
+<div id="mdl-index" class="mdl-filter">
+<strong>Indeks eksperymentów</strong>
+<p>
+Wybierz jedną warstwę lub jedno zagadnienie z każdej grupy. Ponowne kliknięcie usuwa wybór. <br> Filtrowany jest tylko indeks z którego można przejść do odpowiedniej sekcji,a nie treść.
+</p>
+<div id="filter-layers">
+
+</div>
+<div id="filter-math">
+
+</div>
+<button type="button" id="clear-filters">
+Wyczyść filtry
+</button>
+<div id="filter-results" aria-live="polite">
+
+</div>
+</div>
+</section>
+<section id="basics" class="level2">
+<h2 class="anchored" data-anchor-id="basics">1. Reprezentacja danych – od skalara do tensora</h2>
+<section id="skalar-wektor-macierz" class="level3">
+<h3 class="anchored" data-anchor-id="skalar-wektor-macierz">1.1. Skalar, wektor, macierz</h3>
+<p>Skalar to pojedyncza liczba, np. jasność piksela 150. Wektor to uporządkowany zestaw liczb, np. trzy składowe koloru czerwonego, zielonego i niebieskiego (RGB, <em>red, green, blue</em>). Macierz organizuje liczby w wierszach i kolumnach. Obraz w skali szarości można zapisać jako macierz jasności pikseli.</p>
+<p>Rozważmy macierz:</p>
+<p><span class="math display">\[A=\begin{bmatrix}10&amp;20&amp;30\\40&amp;50&amp;60\end{bmatrix}.\]</span></p>
+<p>Aby jednoznacznie wskazać element, potrzebujemy dwóch indeksów: numeru wiersza i numeru kolumny. W <code>NumPy</code> (bibliotece Pythona do obliczeń tablicowych) oraz w <code>TensorFlow</code> indeksy zaczynają się od zera.</p>
+<div class="definition">
+<p><strong><em>Oś</em></strong> (<em>ang. axis</em>) – to wymiar tablicy odpowiadający jednej pozycji w zestawie indeksów potrzebnych do wskazania elementu. Oś 0 macierzy pozwala indeksować wiersze, oś 1 – kolumny. Rozmiary tych osi w naszym przykładzie wynoszą odpowiednio 2 i 3.</p>
+<p><strong><em>Kształt</em></strong> (<em>ang. shape</em>) – to uporządkowana krotka rozmiarów osi, tutaj <code>(2, 3)</code> - zestaw wartości zapisany w nawiasach.</p>
+</div>
+<p>Stosowanie dwukropka <code>:</code> Użycie dwukropka zamiast konkretnego indeksu oznacza wybór wszystkich elementów w danym wymiarze, np. wszystkich wierszy lub kolumn. Taki wybór fragmentu tablicy nazywamy <em>slicing</em>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Zapis</th>
+<th>Co wybieramy?</th>
+<th style="text-align: center;">Wynik</th>
+<th style="text-align: center;">Kształt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><code>A[0, 1]</code></td>
+<td>Pierwszy wiersz, druga kolumna</td>
+<td style="text-align: center;">20</td>
+<td style="text-align: center;"><code>()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>A[0, :]</code></td>
+<td>Pierwszy wiersz, wszystkie kolumny</td>
+<td style="text-align: center;">10, 20, 30</td>
+<td style="text-align: center;"><code>(3,)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><code>A[:, 1]</code></td>
+<td>Wszystkie wiersze, druga kolumna</td>
+<td style="text-align: center;">20, 50</td>
+<td style="text-align: center;"><code>(2,)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>A[:, :]</code></td>
+<td>Wszystkie wiersze i kolumny</td>
+<td style="text-align: center;">Cała macierz</td>
+<td style="text-align: center;"><code>(2, 3)</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="tensor-i-kanały-obrazu" class="level3">
+<h3 class="anchored" data-anchor-id="tensor-i-kanały-obrazu">1.2. Tensor i kanały obrazu</h3>
+<div class="definition">
+<p><strong><em>Tensor</em></strong> (<em>ang. tensor</em>) w bibliotekach AI jest wielowymiarową tablicą danych. Skalar ma zero osi, wektor jedną, macierz dwie. Liczba osi tensora (<em>rank</em>, <em>ndim</em>) nie oznacza rzędu macierzy znanego z algebry liniowej. Niniejsze wprowadzenie i uogólnienie NIE zastępuje znajomości ogólnej teorii tensorów.</p>
+</div>
+<section id="przykład" class="level4">
+<h4 class="anchored" data-anchor-id="przykład">Przykład</h4>
+<p>Jeden monochromatyczny piksel to jedna liczba; piksel RGB to wektor trzech liczb. Cały obraz RGB możemy traktować jako macierz wektorów albo stos trzech macierzy („plasterków”), po jednej na kanał. <strong><em>Kanał</em></strong> (<em>ang. channel</em>) to tutaj składowa koloru. Przykładowy obraz 2 × 3 piksele ma kształt <code>(2, 3, 3)</code> w kolejności wysokość, szerokość, kanał.</p>
+<div id="e-basics" class="mdl-experiment" data-layers="Input" data-math="Tensory|Indeksowanie" data-title="Obraz jako stos macierzy">
+<div class="mdl-local-tags">
+
+</div>
+<p>
+Cel: zobaczyć, skąd bierze się wektor RGB. Zmień wiersz i kolumnę, obserwuj zaznaczone liczby w trzech plasterkach oraz kolor wynikowego piksela. Indeksy zaczynają się od 0.
+</p>
+<div class="mdl-controls">
+
+</div>
+<figure id="rys-1" class="figure">
+<svg role="img" aria-label="Trzy macierze kanałów i odpowiadający im obraz RGB.">
+</svg>
+<figcaption>
+Rys. 1. Trzy macierze kanałów i odpowiadający im obraz RGB.
+</figcaption>
+</figure>
+<div class="mdl-output" aria-live="polite">
+
+</div>
+</div>
+<p>Podobnie jak w wielostronicowym pliku TIFF (<em>Tagged Image File Format</em>) lub tomografii, można układać macierze w stos. Znaczenie kolejnej osi zależy od danych: kanał, głębokość, czas lub numer próbki. W obrazie RGB nie jest to głębokość przestrzenna.</p>
+</section>
+</section>
+<section id="partia-danych-i-oś-próbek" class="level3">
+<h3 class="anchored" data-anchor-id="partia-danych-i-oś-próbek">1.3. Partia danych i oś próbek</h3>
+<p><strong><em>Partia danych</em></strong> (<em>ang. batch</em>) – porcja próbek przekazywanych razem do przetworzenia przez model. Mając 1000 obrazów, można przetwarzać kolejno 31 partii po 32 obrazy i ostatnią partię 8 obrazów.</p>
+<p><strong><em>Oś próbek</em></strong> (<em>ang. batch axis</em>) – wymiar tensora umożliwiający indeksowanie poszczególnych próbek w obrębie jednej partii danych. Nie jest to identyfikator partii ani dodatkowy wymiar przestrzenny obrazu. Liczba próbek w partii (<em>batch size</em>) to rozmiar tej osi.</p>
+<figure id="rys-2" class="graph-figure figure">
+<svg viewbox="0 0 640 125" role="img" aria-label="Trzy przykładowe obrazy z partii, każdy z trzema kanałami" style="width:100%;max-width:640px">
+<g stroke="#555"><rect x="35" y="10" width="105" height="65" fill="#8eb9ed"></rect><rect x="25" y="20" width="105" height="65" fill="#96ce99"></rect><rect x="15" y="30" width="105" height="65" fill="#e59999"></rect><rect x="200" y="10" width="105" height="65" fill="#8eb9ed"></rect><rect x="190" y="20" width="105" height="65" fill="#96ce99"></rect><rect x="180" y="30" width="105" height="65" fill="#e59999"></rect><rect x="500" y="10" width="105" height="65" fill="#8eb9ed"></rect><rect x="490" y="20" width="105" height="65" fill="#96ce99"></rect><rect x="480" y="30" width="105" height="65" fill="#e59999"></rect></g><g font-size="14" text-anchor="middle" fill="#333"><text x="70" y="113">Obraz 0</text><text x="235" y="113">Obraz 1</text><text x="390" y="55">…</text><text x="535" y="113">Obraz 31</text></g>
+</svg>
+<figcaption>
+Rys. 2. Partia 32 obrazów; każdy obraz zawiera trzy macierze kanałów RGB.
+</figcaption>
+</figure>
+<p>Partię 32 obrazów RGB o wysokości 100 i szerokości 200 pikseli zapisujemy jako tensor <code>B</code> o kształcie <code>(32, 100, 200, 3)</code> (konwencja kanałów na końcu).</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Oś</th>
+<th style="text-align: center;">Rozmiar</th>
+<th style="text-align: center;">Co pozwala indeksować?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">Poszczególne obrazy w partii</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">100</td>
+<td style="text-align: center;">Wiersze obrazu</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">200</td>
+<td style="text-align: center;">Kolumny obrazu</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">Kanały koloru RGB</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 27%">
+<col style="width: 45%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Wyrażenie</th>
+<th>Co wybieramy?</th>
+<th style="text-align: center;">Kształt wyniku</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>B[2, :, :, :]</code> lub <code>B[2]</code></td>
+<td>Trzeci obraz</td>
+<td style="text-align: center;"><code>(100, 200, 3)</code></td>
+</tr>
+<tr class="even">
+<td><code>B[2, :, :, 0]</code></td>
+<td>Czerwony kanał trzeciego obrazu</td>
+<td style="text-align: center;"><code>(100, 200)</code></td>
+</tr>
+<tr class="odd">
+<td><code>B[2, 10, 20, :]</code></td>
+<td>Wektor RGB piksela w 11. wierszu i 21. kolumnie</td>
+<td style="text-align: center;"><code>(3,)</code></td>
+</tr>
+<tr class="even">
+<td><code>B[2, 10, 20, 0]</code></td>
+<td>Jedna wartość</td>
+<td style="text-align: center;"><code>()</code></td>
+</tr>
+<tr class="odd">
+<td><code>B[:, :, :, 0]</code></td>
+<td>Czerwony kanał każdego obrazu</td>
+<td style="text-align: center;"><code>(32, 100, 200)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Wybór pojedynczego indeksu usuwa odpowiednią oś z wyniku; dwukropek zachowuje ją. Można też obliczać średnią: po osi próbek otrzymamy jeden średni obraz, po osi kanałów – jedną średnią wartość na piksel (nie jest to standardowa konwersja luminancji). Kolejność osi jest konwencją zapisu, nie uniwersalnym wymogiem.</p>
+</section>
+</section>
+<section id="dense" class="level2">
+<h2 class="anchored" data-anchor-id="dense">2. Dense – przekształcenia liniowe i afiniczne</h2>
+<div class="definition">
+<p><strong><em>Przekształcenie liniowe</em></strong> (<em>ang. linear transformation</em>) zachowuje dodawanie wektorów i mnożenie przez skalar. Dla wektorów kolumnowych zapisujemy je jako <span class="math inline">\(f(\mathbf{x})=A\mathbf{x}\)</span>. <strong><em>Przekształcenie afiniczne</em></strong> (<em>ang. affine transformation</em>) ma postać <span class="math inline">\(f(\mathbf{x})=A\mathbf{x}+\mathbf b\)</span>; jest liniowe wtedy, gdy <span class="math inline">\(\mathbf b=0\)</span>.</p>
+</div>
+<p>Warstwa <code>Dense</code> oblicza ważone sumy cech (liczb opisujących próbkę), dodaje wektor przesunięcia (<em>bias</em>) i opcjonalnie stosuje funkcję aktywacji, czyli dodatkową funkcję zmieniającą wynik (rozdział 7). Przekształcenie afiniczne to przekształcenie liniowe, po którym następuje przesunięcie. Macierz może obracać, odbijać, skalować lub ścinać figurę; wektor przesunięcia przenosi ją bez zmiany kształtu. Jeżeli wejście ma <span class="math inline">\(n\)</span> cech, a wyjście <span class="math inline">\(m\)</span> wartości, to macierz <span class="math inline">\(A\)</span> ma kształt <span class="math inline">\(m\times n\)</span>, wektor <span class="math inline">\(\mathbf x\)</span> zawiera <span class="math inline">\(n\)</span> liczb, a wektor przesunięcia <span class="math inline">\(\mathbf b\)</span> – <span class="math inline">\(m\)</span> liczb. Łącznie mamy <span class="math inline">\(nm+m\)</span> parametrów (współczynników i przesunięć). Keras przechowuje macierz <code>kernel</code> w konwencji <span class="math inline">\(A^T\)</span>.</p>
+<div class="example">
+<p>Dla <span class="math inline">\(A=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}\)</span> oraz <span class="math inline">\(\mathbf x=(1,1)^T\)</span> otrzymujemy <span class="math inline">\((2,1)^T\)</span>. To ścinanie, nie rzut. Dla macierzy kwadratowej niezerowy wyznacznik oznacza odwracalność; jego moduł opisuje zmianę pola w dwóch wymiarach. Rząd macierzy <span class="math inline">\(A\)</span> to liczba liniowo niezależnych kolumn (również wymiar przestrzeni wyników przekształcenia liniowego). W dwóch wymiarach rząd 2 oznacza dwa niezależne kierunki, rząd 1 – wyniki na jednej prostej, rząd 0 – jeden punkt po przesunięciu.</p>
+</div>
+<div id="e-dense" class="mdl-experiment" data-layers="Dense" data-math="Algebra liniowa|Geometria|Rząd macierzy" data-title="Geometria przekształceń">
+<div class="mdl-local-tags">
+
+</div>
+<p>
+Cel: dobrać macierz do oczekiwanej zmiany geometrii. Wybierz ustawienie lub zmień współczynniki. Spróbuj określić, jak sprowadzić kwadrat do odcinka. Obserwuj położenie narożników, pole i rząd macierzy.
+</p>
+<div class="mdl-controls">
+
+</div>
+<figure id="rys-3" class="figure">
+<svg role="img" aria-label="Kwadrat wejściowy i jego obraz po przekształceniu afinicznym; identyczna skala.">
+</svg>
+<figcaption>
+Rys. 3. Kwadrat wejściowy i jego obraz po przekształceniu afinicznym; identyczna skala.
+</figcaption>
+</figure>
+<div class="mdl-output" aria-live="polite">
+
+</div>
+</div>
+<p>Na <a href="#rys-3">rys. 3</a> rząd macierzy spada z 2 do 1, gdy kwadrat zostaje sprowadzony do odcinka. Przesunięcie nie zmienia rzędu macierzy. Przy rzędzie 1 nie można jednoznacznie odtworzyć położenia wszystkich punktów wejścia.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">"KERAS_BACKEND"</span>] <span class="op">=</span> <span class="st">"tensorflow"</span>  <span class="co"># przed importem keras</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> keras <span class="im">import</span> layers</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="fl">1.</span>, <span class="fl">1.</span>], [<span class="fl">0.</span>, <span class="fl">1.</span>]], dtype<span class="op">=</span><span class="st">"float32"</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.zeros(<span class="dv">2</span>, dtype<span class="op">=</span><span class="st">"float32"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>layer <span class="op">=</span> layers.Dense(<span class="dv">2</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([[<span class="fl">1.</span>, <span class="fl">1.</span>]], dtype<span class="op">=</span><span class="st">"float32"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>layer(x)  <span class="co"># utworzenie parametrów</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>layer.set_weights([A.T, b])</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(keras.ops.convert_to_numpy(layer(x)), [[<span class="fl">2.</span>, <span class="fl">1.</span>]])</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="vectors" class="level2">
+<h2 class="anchored" data-anchor-id="vectors">3. Iloczyn skalarny i geometria wektorów</h2>
+<div class="definition">
+<p><strong><em>Iloczyn skalarny</em></strong> (<em>ang. dot product</em>) to <span class="math inline">\(\mathbf u^T\mathbf v=\sum_i u_i v_i\)</span>. Norma euklidesowa <span class="math inline">\(\|\mathbf u\|_2=\sqrt{\sum_i u_i^2}\)</span> określa długość wektora. Dla niezerowych wektorów podobieństwo cosinusowe wynosi <span class="math inline">\(\cos\theta=\mathbf u^T\mathbf v/(\|\mathbf u\|_2\|\mathbf v\|_2)\)</span>.</p>
+</div>
+<p>Iloczyn skalarny zależy od długości wektorów i kąta między nimi; podobieństwo cosinusowe zależy tylko od kąta. <code>Dot</code> mnoży odpowiadające sobie składowe wektorów i sumuje ich iloczyny. <code>UnitNormalization</code> skaluje niezerowy wektor do jednostkowej normy. <code>Embedding</code> przypisuje obiektowi oznaczonemu indeksem (np. słowu) wektor: wybiera wiersz macierzy według tego indeksu. Wartości macierzy są wyznaczane podczas uczenia modelu. Dzięki temu wektory podobnych znaczeniowo obiektów mogą być blisko siebie, choć samo indeksowanie tego nie gwarantuje.</p>
+<div id="e-vector" class="mdl-experiment" data-layers="Dot|UnitNormalization" data-math="Algebra liniowa|Geometria" data-title="Iloczyn skalarny i kąt">
+<div class="mdl-local-tags">
+
+</div>
+<p>
+Cel: rozróżnić długość i kierunek. Zmieniaj składowe obu wektorów. Spróbuj podwoić obie składowe jednego wektora, obserwując iloczyn skalarny, normy i kąt.
+</p>
+<div class="mdl-controls">
+
+</div>
+<figure id="rys-4" class="figure">
+<svg role="img" aria-label="Dwa wektory w jednym układzie współrzędnych.">
+</svg>
+<figcaption>
+Rys. 4. Dwa wektory w jednym układzie współrzędnych.
+</figcaption>
+</figure>
+<div class="mdl-output" aria-live="polite">
+
+</div>
+</div>
+<p>Mechanizm uwagi wykorzystuje porównywanie wektorów; jego opis znajduje się w rozdziale 9.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">"KERAS_BACKEND"</span>] <span class="op">=</span> <span class="st">"tensorflow"</span>  <span class="co"># przed importem keras</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> keras <span class="im">import</span> layers</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>u <span class="op">=</span> keras.ops.convert_to_tensor([[<span class="fl">1.</span>, <span class="fl">2.</span>]])</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> keras.ops.convert_to_tensor([[<span class="fl">2.</span>, <span class="fl">1.</span>]])</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(layers.Dot(axes<span class="op">=</span><span class="dv">1</span>)([u, v]))  <span class="co"># 4</span></span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="conv" class="level2">
+<h2 class="anchored" data-anchor-id="conv">4. Conv1D i Conv2D – filtrowanie danych</h2>
+<section id="od-różnicy-wartości-do-operatora" class="level3">
+<h3 class="anchored" data-anchor-id="od-różnicy-wartości-do-operatora">4.1. Od różnicy wartości do operatora</h3>
+<p>Chcemy wykryć miejsca, w których sygnał się zmienia. Na przykład dla kolejnych pomiarów 2, 3, 5, 8 obliczamy różnice: 3−2=1, 5−3=2, 8−5=3. Możemy wykonywać to samo obliczenie za pomocą dwóch współczynników: −1 i 1.</p>
+<p><strong><em>Filtr</em></strong> (<em>ang. filter</em>, <em>kernel</em>) – zestaw współczynników, przez które mnożymy wartości aktualnie analizowanego fragmentu danych. Fragment nazywamy oknem. Sumujemy otrzymane iloczyny i przesuwamy okno.</p>
+<p>Dla sygnału jednowymiarowego i filtra długości <span class="math inline">\(k\)</span> wynik w położeniu <span class="math inline">\(i\)</span> to:</p>
+<p><span class="math display">\[y_i=\sum_{j=0}^{k-1}w_jx_{i+j}.\]</span></p>
+<p><span class="math inline">\(x_{i+j}\)</span> to wartość sygnału, <span class="math inline">\(w_j\)</span> – współczynnik filtra, <span class="math inline">\(j\)</span> – numer elementu okna. Taką operację nazywamy <strong><em>korelacją krzyżową</em></strong> (<em>ang. cross-correlation</em>). Keras używa nazwy <em>convolution</em> (splot), choć nie odwraca współczynników, jak robi to klasyczny splot.</p>
+<p>Możemy zapisać przykład jako mnożenie macierzowe:</p>
+<p><span class="math display">\[\begin{pmatrix}-1&amp;1&amp;0&amp;0\\0&amp;-1&amp;1&amp;0\\0&amp;0&amp;-1&amp;1\end{pmatrix}\begin{pmatrix}2\\3\\5\\8\end{pmatrix}=\begin{pmatrix}1\\2\\3\end{pmatrix}.\]</span></p>
+<p>Operator jest <strong>lokalny</strong>, ponieważ każdy wynik zależy tylko od sąsiadujących wartości. Jest <strong>liniowy</strong> przy ustalonych współczynnikach i bez przesunięcia oraz aktywacji: sumowanie wejść lub mnożenie wejścia przez liczbę daje odpowiednio sumę wyników lub wynik pomnożony przez tę liczbę. Zera w macierzy pokazują, które elementy nie wpływają na dany wynik. Filtr różnicujący daje zero dla stałego sygnału.</p>
+</section>
+<section id="filtrowanie-obrazu" class="level3">
+<h3 class="anchored" data-anchor-id="filtrowanie-obrazu">4.2. Filtrowanie obrazu</h3>
+<p>Dla obrazu okno jest fragmentem macierzy. Mnożymy odpowiadające sobie liczby w oknie i filtrze, następnie sumujemy iloczyny. Filtr pionowy porównuje jasność prawej i lewej części okna, poziomy – dolnej i górnej. Są to przykłady dyskretnego przybliżania zmian wartości w kierunku poziomym lub pionowym. Filtr uśredniający wygładza dane.</p>
+<p><strong><em>Krok</em></strong> (<em>ang. stride</em>) – liczba pozycji, o które przesuwamy okno. <strong><em>Dopełnienie</em></strong> (<em>ang. padding</em>) – dodanie wartości na brzegu tablicy, zwykle zer. Przykładowo macierz 2 × 2 otoczona jedną warstwą zer staje się macierzą 4 × 4:</p>
+<p><span class="math display">\[\begin{bmatrix}1&amp;2\\3&amp;4\end{bmatrix}\quad\longrightarrow\quad\begin{bmatrix}0&amp;0&amp;0&amp;0\\0&amp;1&amp;2&amp;0\\0&amp;3&amp;4&amp;0\\0&amp;0&amp;0&amp;0\end{bmatrix}.\]</span></p>
+<p>Dopełnienie umożliwia obliczenia również w pobliżu brzegu. Bez dopełnienia okno musi w całości mieścić się w obrazie. Dla obrazu o wysokości <span class="math inline">\(H\)</span>, szerokości <span class="math inline">\(W\)</span> oraz filtra <span class="math inline">\(k_h\times k_w\)</span>, przy kroku 1 i bez dopełnienia wynik ma kształt <span class="math inline">\((H-k_h+1,W-k_w+1)\)</span>.</p>
+<div id="e-conv" class="mdl-experiment" data-layers="Conv1D|Conv2D" data-math="Algebra liniowa|Analiza matematyczna" data-title="Filtry i lokalne zmiany">
+<div class="mdl-local-tags">
+
+</div>
+<p>
+Cel: zobaczyć, jak współczynniki filtra zmieniają obraz. Wybierz obraz i filtr, zmień jasność lub położenie okna (indeksy od 0). Najpierw wybierz gradient, aby zobaczyć zmianę wartości okna przy każdym przesunięciu. Następnie wybierz kwadrat i porównaj przesunięcia wzdłuż tej samej granicy. Porównaj okno, filtr, macierz iloczynów oraz sumę. Zmiana położenia nie zmienia współczynników filtra ani całej macierzy wynikowej: wybieramy inny element już obliczonej odpowiedzi. Pomarańczowe tło oznacza aktualnie analizowany obszar. Symbol ⊙ oznacza mnożenie odpowiadających sobie elementów (iloczyn Hadamarda, rozdział 8). Jasność wyniku to moduł odpowiedzi w stałej skali 0–24; znak podano liczbowo. Krok 1, bez dopełnienia.
+</p>
+<div class="mdl-controls">
+
+</div>
+<figure id="rys-5" class="figure">
+<svg role="img" aria-label="Obraz wejściowy, odpowiedź filtra i obliczenie aktualnego elementu.">
+</svg>
+<figcaption>
+Rys. 5. Obraz wejściowy, odpowiedź filtra i obliczenie aktualnego elementu.
+</figcaption>
+</figure>
+<div class="mdl-output" aria-live="polite">
+
+</div>
+</div>
+<p>Jeżeli przesunięcie okna nie zmieni odpowiedzi, porównaj liczby w obu fragmentach: np. filtr różnicujący daje zero na jednolitym obszarze. Zmiana kontrastu zmienia odpowiedź liczbową nawet wtedy, gdy kształt krawędzi pozostaje ten sam.</p>
+<p>W sieci neuronowej wartości współczynników są zwykle wyznaczane w procesie uczenia modelu. Nie każdy filtr wykrywa krawędzie. Przy wielu kanałach filtr obejmuje także kanały i sumuje odpowiednie iloczyny; każdy filtr tworzy jeden kanał wyniku.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">"KERAS_BACKEND"</span>] <span class="op">=</span> <span class="st">"tensorflow"</span>  <span class="co"># przed importem keras</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> keras <span class="im">import</span> layers</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([[[<span class="fl">2.</span>], [<span class="fl">3.</span>], [<span class="fl">5.</span>], [<span class="fl">8.</span>]]], dtype<span class="op">=</span><span class="st">"float32"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> layers.Conv1D(<span class="dv">1</span>, <span class="dv">2</span>, use_bias<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>f(x)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>f.set_weights([np.array([[[<span class="op">-</span><span class="fl">1.</span>]], [[<span class="fl">1.</span>]]], dtype<span class="op">=</span><span class="st">"float32"</span>)])</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(keras.ops.convert_to_numpy(f(x)).ravel(), [<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>])</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="pool" class="level2">
+<h2 class="anchored" data-anchor-id="pool">5. Pooling – agregacja i utrata informacji</h2>
+<p><strong><em>Agregacja lokalna</em></strong> (<em>ang. pooling</em>) polega na zastąpieniu grupy wartości jedną liczbą, np. maksimum (<em>max pooling</em>) lub średnią (<em>average pooling</em>). W obrazie wybieramy okna, podobnie jak przy filtrowaniu. <code>MaxPooling2D</code> zachowuje największą wartość okna, <code>AveragePooling2D</code> uwzględnia wszystkie wartości. W obu przypadkach okno 2 × 2 można zastąpić pojedynczą liczbą.</p>
+<div id="e-pool" class="mdl-experiment" data-layers="MaxPooling2D|AveragePooling2D" data-math="Algebra liniowa|Tensory" data-title="Redukcja i odwracalność">
+<div class="mdl-local-tags">
+
+</div>
+<p>
+Cel: zbadać, które informacje zachowuje maksimum, a które średnia. Zmień dowolną z czterech wartości okna. Obserwuj oba wyniki jednocześnie; zwróć uwagę, kiedy maksimum się nie zmienia.
+</p>
+<div class="mdl-controls">
+
+</div>
+<figure id="rys-6" class="figure">
+<svg role="img" aria-label="Okna macierzy oraz wyniki maksimum i średniej.">
+</svg>
+<figcaption>
+Rys. 6. Okna macierzy oraz wyniki maksimum i średniej.
+</figcaption>
+</figure>
+<div class="mdl-output" aria-live="polite">
+
+</div>
+</div>
+<p>Średnią czterech wartości można zapisać jako iloczyn skalarny z wektorem <span class="math inline">\((1/4,1/4,1/4,1/4)\)</span>. Jest to operacja liniowa; maksimum nie jest liniowe (np. maksimum wektora po zmianie znaku nie musi być przeciwieństwem pierwotnego maksimum). Dwa różne okna, np. <span class="math inline">\((1,3,2,4)\)</span> i <span class="math inline">\((4,2,3,1)\)</span>, mają tę samą średnią i maksimum, więc nie da się jednoznacznie odtworzyć danych.</p>
+<p><strong><em>Agregacja globalna</em></strong> (<em>ang. global pooling</em>) zastępuje wszystkie wartości jednego kanału pojedynczą liczbą. Przykładowo <code>GlobalAveragePooling2D</code> oblicza średnią całego kanału, a <code>GlobalMaxPooling2D</code> maksimum. Zachowujemy informację o wartości cechy, tracimy informację o jej lokalizacji. Przy wielu kanałach otrzymujemy po jednej liczbie na kanał.</p>
+</section>
+<section id="tensor" class="level2">
+<h2 class="anchored" data-anchor-id="tensor">6. Flatten, Reshape, Permute – indeksowanie tensorów</h2>
+<p><code>Flatten</code> układa wszystkie wartości próbki w jeden wektor. <code>Reshape</code> zmienia kształt, zachowując liczbę i kolejność wartości w zapisie liniowym. <code>Permute</code> zmienia kolejność osi; dla macierzy zamiana osi oznacza transpozycję. Te operacje nie mają parametrów wyznaczanych podczas uczenia i nie zmieniają osi próbek.</p>
+<div id="e-tensor" class="mdl-experiment" data-layers="Flatten|Reshape|Permute" data-math="Tensory|Indeksowanie" data-title="Kształt i permutacja osi">
+<div class="mdl-local-tags">
+
+</div>
+<p>
+Cel: odróżnić zmianę kształtu od zmiany kolejności osi. Wybieraj operacje i śledź numer oraz kolor tej samej wartości przed i po operacji. Porównaj kształty.
+</p>
+<div class="mdl-controls">
+
+</div>
+<figure id="rys-7" class="figure">
+<svg role="img" aria-label="Organizacja tych samych dwunastu wartości przed operacją i po niej.">
+</svg>
+<figcaption>
+Rys. 7. Organizacja tych samych dwunastu wartości przed operacją i po niej.
+</figcaption>
+</figure>
+<div class="mdl-output" aria-live="polite">
+
+</div>
+</div>
+<p>Operacje są odwracalne, jeśli znamy pierwotny kształt i kolejność osi. Przykład kodu:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">"KERAS_BACKEND"</span>] <span class="op">=</span> <span class="st">"tensorflow"</span>  <span class="co"># przed importem keras</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> keras <span class="im">import</span> layers</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> keras.ops.reshape(keras.ops.arange(<span class="dv">1</span>,<span class="dv">13</span>), (<span class="dv">1</span>,<span class="dv">3</span>,<span class="dv">4</span>))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(layers.Reshape((<span class="dv">4</span>,<span class="dv">3</span>))(x))</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(layers.Permute((<span class="dv">2</span>,<span class="dv">1</span>))(x))</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="activation" class="level2">
+<h2 class="anchored" data-anchor-id="activation">7. Funkcje aktywacji i składanie przekształceń</h2>
+<p><strong><em>Funkcja aktywacji</em></strong> (<em>ang. activation function</em>) przekształca wartości wyjściowe operatora, np. zeruje wartości ujemne. Nieliniowość pozwala uzyskać zależności, których nie da się opisać jedną macierzą i przesunięciem. Bez nieliniowości złożenie dwóch przekształceń afinicznych nadal jest afiniczne:</p>
+<p><span class="math display">\[ A_2(A_1\mathbf x+\mathbf b_1)+\mathbf b_2=A_2A_1\mathbf x+A_2\mathbf b_1+\mathbf b_2. \]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funkcja</th>
+<th>Wzór</th>
+<th>Pochodna</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Liniowa (<em>linear</em>)</td>
+<td><span class="math inline">\(x\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td>ReLU (<em>Rectified Linear Unit</em>)</td>
+<td><span class="math inline">\(\max(0,x)\)</span></td>
+<td>0 dla <span class="math inline">\(x&lt;0\)</span>, 1 dla <span class="math inline">\(x&gt;0\)</span>; nie istnieje w 0</td>
+</tr>
+<tr class="odd">
+<td>Sigmoid</td>
+<td><span class="math inline">\(s(x)=1/(1+e^{-x})\)</span></td>
+<td><span class="math inline">\(s(x)(1-s(x))\)</span></td>
+</tr>
+<tr class="even">
+<td>Tanh</td>
+<td><span class="math inline">\(\tanh(x)\)</span></td>
+<td><span class="math inline">\(1-\tanh^2(x)\)</span></td>
+</tr>
+<tr class="odd">
+<td>SiLU (<em>Sigmoid Linear Unit</em>)</td>
+<td><span class="math inline">\(x s(x)\)</span></td>
+<td><span class="math inline">\(s(x)+xs(x)(1-s(x))\)</span></td>
+</tr>
+</tbody>
+</table>
+<div id="e-activation" class="mdl-experiment" data-layers="Activation|Dense|ReLU" data-math="Analiza matematyczna" data-title="Funkcja i jej pochodna">
+<div class="mdl-local-tags">
+
+</div>
+<p>
+Cel: zobaczyć, jak szybko zmienia się wynik funkcji. Zielona linia przerywana oznacza styczną. Wybierz funkcję i przesuwaj argument. Niebieski punkt oznacza wartość funkcji, pomarańczowy punkt wartość pochodnej; styczna pokazuje nachylenie. Dla ReLU przejdź przez zero, dla sigmoid porównaj środek i krańce.
+</p>
+<div class="mdl-controls">
+
+</div>
+<figure id="rys-8" class="figure">
+<svg role="img" aria-label="Wykres funkcji, styczna oraz osobny wykres pochodnej.">
+</svg>
+<figcaption>
+Rys. 8. Wykres funkcji, styczna oraz osobny wykres pochodnej.
+</figcaption>
+</figure>
+<div class="mdl-output" aria-live="polite">
+
+</div>
+</div>
+<p>Pochodna o wartości bezwzględnej bliskiej zeru oznacza, że niewielka zmiana argumentu powoduje niewielką zmianę wyniku. Dla funkcji liniowej pochodna jest stała – przesuwanie punktu nie zmieni jej wartości. W ReLU pochodna jest stała po każdej stronie zera. Przy składaniu funkcji niewielkie wartości pochodnych mogą osłabiać wpływ wcześniejszych danych na wynik. ReLU nie jest różniczkowalna w zerze: nachylenie z lewej strony wynosi 0, a z prawej 1. W procesie uczenia biblioteka przyjmuje w tym punkcie umowną wartość pochodnej.</p>
+<p><strong><em>Softmax</em></strong> przekształca wektor liczb w dodatnie wagi sumujące się do 1. Dla wektora <span class="math inline">\(\mathbf z\)</span> o składowych <span class="math inline">\(z_j\)</span>, wynik na pozycji <span class="math inline">\(i\)</span> to <span class="math inline">\(s_i(\mathbf z)=e^{z_i}/\sum_j e^{z_j}\)</span>. Suma wyników wynosi 1; dodanie tej samej stałej do wszystkich argumentów nie zmienia wyniku, więc funkcja nie pozwala jednoznacznie odzyskać wejścia. Interpretację probabilistyczną wydzielono do materiału dodatkowego.</p>
+</section>
+<section id="other" class="level2">
+<h2 class="anchored" data-anchor-id="other">8. Dodawanie, mnożenie i łączenie danych</h2>
+<p>Dla wektorów <span class="math inline">\(u=(1,2)\)</span> i <span class="math inline">\(v=(3,4)\)</span>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Warstwa</th>
+<th>Operacja</th>
+<th>Wynik</th>
+<th>Po co?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Add</code></td>
+<td>Dodawanie odpowiadających wartości</td>
+<td>(4,6)</td>
+<td>Sumowanie informacji</td>
+</tr>
+<tr class="even">
+<td><code>Multiply</code></td>
+<td>Mnożenie odpowiadających wartości</td>
+<td>(3,8)</td>
+<td>Wzmacnianie lub tłumienie cech</td>
+</tr>
+<tr class="odd">
+<td><code>Concatenate</code></td>
+<td>Łączenie (<em>concatenation</em>)</td>
+<td>(1,2,3,4)</td>
+<td>Zachowanie obu zestawów cech</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>Iloczyn Hadamarda</em></strong> (<em>ang. Hadamard product</em>) – mnożenie element po elemencie, oznaczane <span class="math inline">\(\odot\)</span>. Dla dwóch macierzy tego samego kształtu otrzymujemy macierz tego samego kształtu:</p>
+<p><span class="math display">\[\begin{bmatrix}1&amp;2\\3&amp;4\end{bmatrix}\odot\begin{bmatrix}5&amp;6\\7&amp;8\end{bmatrix}=\begin{bmatrix}5&amp;12\\21&amp;32\end{bmatrix}.\]</span></p>
+<p>W zwykłym mnożeniu tych samych macierzy otrzymalibyśmy <span class="math inline">\(\begin{bmatrix}19&amp;22\\43&amp;50\end{bmatrix}\)</span>, ponieważ dodatkowo sumowalibyśmy iloczyny wierszy i kolumn. Mnożenie elementowe przydaje się np. do maskowania: mnożenie <span class="math inline">\((10,20,30)\)</span> przez <span class="math inline">\((1,0,1)\)</span> daje <span class="math inline">\((10,0,30)\)</span>.</p>
+</section>
+<section id="attention" class="level2">
+<h2 class="anchored" data-anchor-id="attention">9. Mechanizm uwagi – matematyka porównywania danych</h2>
+<section id="po-co-porównywać-wektory" class="level3">
+<h3 class="anchored" data-anchor-id="po-co-porównywać-wektory">9.1. Po co porównywać wektory?</h3>
+<p>Chcemy zebrać informacje z kilku elementów, ale nie każdy jest jednakowo istotny. Przykładowo dla zapytania o kolor szukamy opisu, który zawiera informacje o kolorze, a nie o rozmiarze. Każdy element opisujemy wektorami: klucz mówi, jakiego rodzaju informację element reprezentuje, wartość zawiera informację, którą chcemy pobrać. Zapytanie określa, jakiego rodzaju informacji potrzebujemy.</p>
+<p>Rozważmy uproszczone dane: zapytanie <span class="math inline">\(q=(2,0)\)</span>, klucze <span class="math inline">\(k_1=(1,0)\)</span> (kolor) i <span class="math inline">\(k_2=(0,1)\)</span> (rozmiar), wartości <span class="math inline">\(v_1=(10,0)\)</span> oraz <span class="math inline">\(v_2=(0,20)\)</span>. Iloczyny skalarne wynoszą 2 i 0. Pierwszy klucz jest lepiej dopasowany do zapytania. Po przeskalowaniu przez <span class="math inline">\(\sqrt2\)</span> i zastosowaniu Softmax otrzymujemy wagi około 0,804 i 0,196. Wynik to ważona suma: <span class="math inline">\(0.804v_1+0.196v_2\approx(8.04,3.92)\)</span>.</p>
+<div id="e-attention" class="mdl-experiment" data-layers="Attention|MultiHeadAttention" data-math="Algebra liniowa|Geometria" data-title="Dopasowanie i ważona suma">
+<div class="mdl-local-tags">
+
+</div>
+<p>
+Cel: zobaczyć wpływ zapytania na udział dwóch źródeł informacji. Zmieniaj obie składowe zapytania. Porównuj iloczyny skalarne, wagi i wynik. Gdy oceny są równe, oba źródła mają równy udział.
+</p>
+<div class="mdl-controls">
+
+</div>
+<figure id="rys-9" class="figure">
+<svg role="img" aria-label="Oceny dopasowania, wagi i ważona suma wartości.">
+</svg>
+<figcaption>
+Rys. 9. Oceny dopasowania, wagi i ważona suma wartości.
+</figcaption>
+</figure>
+<div class="mdl-output" aria-live="polite">
+
+</div>
+</div>
+</section>
+<section id="zapis-macierzowy" class="level3">
+<h3 class="anchored" data-anchor-id="zapis-macierzowy">9.2. Zapis macierzowy</h3>
+<p>Zapytanie (<em>query</em>) to wektor określający, jakiego rodzaju informacji poszukujemy w danych, a nie pytanie zadawane przez użytkownika. W przykładzie z rozdziału 9.1 można rozpatrzyć trzy zapytania: <span class="math inline">\(q_1=(2,0)\)</span> – preferujemy informacje o kolorze, <span class="math inline">\(q_2=(0,2)\)</span> – o rozmiarze, <span class="math inline">\(q_3=(1,1)\)</span> – o obu cechach jednakowo.</p>
+<p>Zamiast obliczać iloczyny skalarne osobno dla każdego zapytania, zapisujemy zapytania w wierszach macierzy <span class="math inline">\(Q\)</span>, klucze w wierszach <span class="math inline">\(K\)</span>, a odpowiadające kluczom wartości w wierszach <span class="math inline">\(V\)</span>:</p>
+<p><span class="math display">\[Q=\begin{bmatrix}2&amp;0\\0&amp;2\\1&amp;1\end{bmatrix},\quad K=\begin{bmatrix}1&amp;0\\0&amp;1\end{bmatrix},\quad V=\begin{bmatrix}10&amp;0\\0&amp;20\end{bmatrix}.\]</span></p>
+<p><span class="math display">\[QK^T=\begin{bmatrix}2&amp;0\\0&amp;2\\1&amp;1\end{bmatrix}.\]</span></p>
+<p>Macierz <span class="math inline">\(Q\)</span> ma wymiary <span class="math inline">\(3\times2\)</span>, a <span class="math inline">\(K\)</span> i <span class="math inline">\(V\)</span> mają w tym przykładzie wymiary <span class="math inline">\(2\times2\)</span>. Liczba składowych zapytania i klucza musi być jednakowa (<span class="math inline">\(d_k=2\)</span>); liczba składowych wartości może być inna. Macierz ocen <span class="math inline">\(QK^T\)</span> ma wymiary <span class="math inline">\(3\times2\)</span>: wiersze odpowiadają zapytaniom, kolumny kluczom. Jedno mnożenie macierzowe oblicza wszystkie sześć iloczynów skalarnych.</p>
+<p>Pierwszy wiersz wskazuje większe dopasowanie do klucza koloru, drugi do klucza rozmiaru, a trzeci jednakowe dopasowanie do obu kluczy. Po skalowaniu i zastosowaniu Softmax otrzymamy odpowiednio wagi około <span class="math inline">\((0.804,0.196)\)</span>, <span class="math inline">\((0.196,0.804)\)</span> i <span class="math inline">\((0.5,0.5)\)</span>. Ważone sumy wartości tworzą trzy wiersze macierzy wyniku. W rzeczywistych modelach znaczenie poszczególnych składowych wektorów nie musi być jawnie określone tak jak w tym uproszczonym przykładzie.</p>
+<p><span class="math display">\[Y=\operatorname{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V.\]</span></p>
+<p>Dzielenie przez <span class="math inline">\(\sqrt{d_k}\)</span> ogranicza typową skalę ocen przy dużej liczbie składowych. Softmax jest obliczany oddzielnie dla każdego wiersza (zapytania). Macierz wag mnożymy przez <span class="math inline">\(V\)</span>; każdy wiersz wyniku <span class="math inline">\(Y\)</span> jest ważoną sumą wektorów wartości. W praktyce macierze <span class="math inline">\(Q,K,V\)</span> mogą powstawać przez przekształcenia liniowe danych za pomocą różnych macierzy parametrów. Nie są to koniecznie rzuty geometryczne. <code>MultiHeadAttention</code> wykonuje kilka takich zestawów obliczeń i łączy wyniki. Podstawowa warstwa <code>Attention</code> Keras nie musi stosować dokładnie skalowania <span class="math inline">\(1/\sqrt{d_k}\)</span>.</p>
+</section>
+</section>
+<section id="pipeline" class="level2">
+<h2 class="anchored" data-anchor-id="pipeline">10. Składanie operatorów – przepływ danych</h2>
+<p>Załóżmy, że chcemy przekształcić monochromatyczny obraz wejściowy, reprezentowany przez wartości jasności pikseli, w dwuelementowy wektor cech. Najpierw filtr wydobywa lokalne cechy obrazu, następnie agregacja zmniejsza liczbę wartości, a uporządkowanie ich w wektorze pozwala obliczyć dwie ważone kombinacje cech. Mniejsza reprezentacja może ułatwiać dalsze porównywanie lub klasyfikację obrazów, ale nie zachowuje wszystkich informacji o oryginale. Dwie wartości wyjściowe nie są jeszcze prawdopodobieństwami ani rozpoznanymi klasami. Dobieramy kolejno operacje matematyczne:</p>
+<figure id="rys-10" class="graph-figure figure">
+<svg viewbox="0 0 700 340" role="img" aria-label="Pięć etapów przekształcenia obrazu" style="width:100%;max-width:700px">
+<g fill="#edf4fa" stroke="#428bca"><rect x="30" y="5" width="640" height="50" rx="5"></rect><rect x="30" y="75" width="640" height="50" rx="5"></rect><rect x="30" y="145" width="640" height="50" rx="5"></rect><rect x="30" y="215" width="640" height="50" rx="5"></rect><rect x="30" y="285" width="640" height="50" rx="5"></rect></g><g fill="#333" font-size="15" text-anchor="middle"><text x="350" y="26">Obraz monochromatyczny: 8 × 8 × 1</text><text x="350" y="44">64 wartości jasności</text><text x="350" y="96">Conv2D: 6 × 6 × 1</text><text x="350" y="114">Jeden filtr 3 × 3, krok 1, bez dopełnienia</text><text x="350" y="166">MaxPooling2D: 3 × 3 × 1</text><text x="350" y="184">Maksimum w niepokrywających się oknach 2 × 2</text><text x="350" y="236">Flatten: 9</text><text x="350" y="254">Uporządkowanie wartości w wektorze</text><text x="350" y="306">Dense: 2</text><text x="350" y="324">Dwie ważone sumy z przesunięciem</text></g><g stroke="#333" stroke-width="2" fill="none"><path d="M350 55v20l-5 -6m5 6l5 -6 M350 125v20l-5 -6m5 6l5 -6 M350 195v20l-5 -6m5 6l5 -6 M350 265v20l-5 -6m5 6l5 -6"></path></g>
+</svg>
+<figcaption>
+Rys. 10. Kolejne zmiany reprezentacji danych; pominięto oś próbek.
+</figcaption>
+</figure>
+<p>Każda strzałka na <a href="#rys-10">rys. 10</a> oznacza przekazanie wyniku poprzedniej operacji jako wejścia następnej. Kolejność ma znaczenie: agregacja może usunąć informacje, których wymaga filtr. Taki schemat zależności operacji nazywamy grafem obliczeniowym. Nie musimy trenować sieci, aby przeanalizować kształty i skutki tych operacji.</p>
+<div class="task">
+<p><strong>Zadanie: prześledź zmiany reprezentacji danych na rys. 10.</strong></p>
+<p>Dla każdej z czterech warstw zapisz w tabeli kształt i liczbę elementów wejścia oraz wyjścia, nazwę operacji matematycznej i jej efekt: zmianę wartości, liczby elementów lub organizacji danych. Oceń, czy na podstawie wyniku można jednoznacznie odtworzyć wejście dla dowolnych danych. Uzasadnij odpowiedź.</p>
+<p>Następnie zamień kolejność <code>Conv2D</code> i <code>MaxPooling2D</code>, zachowując ich parametry. Oblicz nowe kształty po obu operacjach oraz po <code>Flatten</code>. Wyjaśnij, dlaczego agregacja przed filtrowaniem może usunąć lokalne szczegóły. Czy dotychczasowe parametry warstwy <code>Dense</code> będą pasować do nowego rozmiaru wejścia?</p>
+</div>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">11. Podsumowanie – od oczekiwanego efektu do operacji</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 27%">
+<col style="width: 45%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Co chcę uzyskać?</th>
+<th>Operacja</th>
+<th style="text-align: center;">Warstwa Keras</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Zmienić reprezentację cech</td>
+<td>Przekształcenie afiniczne</td>
+<td style="text-align: center;"><code>Dense</code></td>
+</tr>
+<tr class="even">
+<td>Porównać wektory</td>
+<td>Iloczyn skalarny</td>
+<td style="text-align: center;"><code>Dot</code></td>
+</tr>
+<tr class="odd">
+<td>Wykryć lokalne zmiany</td>
+<td>Filtr różnicujący</td>
+<td style="text-align: center;"><code>Conv1D</code>, <code>Conv2D</code></td>
+</tr>
+<tr class="even">
+<td>Wygładzić wartości</td>
+<td>Filtr uśredniający</td>
+<td style="text-align: center;"><code>Conv2D</code>, <code>AveragePooling2D</code></td>
+</tr>
+<tr class="odd">
+<td>Zachować największe wartości w oknach</td>
+<td>Maksimum</td>
+<td style="text-align: center;"><code>MaxPooling2D</code></td>
+</tr>
+<tr class="even">
+<td>Zmienić kształt bez utraty wartości</td>
+<td>Przeindeksowanie</td>
+<td style="text-align: center;"><code>Flatten</code>, <code>Reshape</code></td>
+</tr>
+<tr class="odd">
+<td>Zamienić kolejność osi</td>
+<td>Permutacja</td>
+<td style="text-align: center;"><code>Permute</code></td>
+</tr>
+<tr class="even">
+<td>Selektywnie tłumić wartości</td>
+<td>Iloczyn Hadamarda</td>
+<td style="text-align: center;"><code>Multiply</code></td>
+</tr>
+<tr class="odd">
+<td>Połączyć zestawy cech</td>
+<td>Konkatenacja</td>
+<td style="text-align: center;"><code>Concatenate</code></td>
+</tr>
+<tr class="even">
+<td>Wprowadzić nieliniowość</td>
+<td>Funkcja nieliniowa</td>
+<td style="text-align: center;"><code>Activation</code></td>
+</tr>
+<tr class="odd">
+<td>Zestawić informacje według dopasowania</td>
+<td>Ważona suma</td>
+<td style="text-align: center;"><code>Attention</code></td>
+</tr>
+</tbody>
+</table>
+<div class="task">
+<p><strong>Zadania sprawdzające.</strong> Rozwiąż poniższe problemy, korzystając z odpowiednich demonstracji i zapisów matematycznych z wykładu. Dla każdego podaj wybraną operację, uzasadnij wybór i zapisz wynik lub obserwację z eksperymentu.</p>
+<ol type="1">
+<li>Chcesz odbić punkty względem osi pionowej. Dobierz macierz i sprawdź wynik w eksperymencie.</li>
+<li>Chcesz porównać kierunki wektorów niezależnie od długości. Którą miarę wybierzesz?</li>
+<li>Chcesz znaleźć pionowe granice jasności obrazu. Dobierz filtr i sprawdź działanie na stałym obrazie.</li>
+<li>Zmieniaj wartości w oknie agregacji. Wskaż sytuację, kiedy średnia się zmienia, a maksimum nie.</li>
+<li>Potrzebujesz zachować wszystkie 12 wartości, ale zmienić organizację danych. Porównaj <code>Reshape</code> i <code>Permute</code>.</li>
+<li>Chcesz wyzerować wartości ujemne. Wybierz funkcję i sprawdź jej pochodną po obu stronach zera.</li>
+<li>Zmień zapytanie w eksperymencie uwagi tak, aby oba źródła miały identyczne wagi.</li>
+</ol>
+</div>
+</section>
+<section id="extra" class="level2">
+<h2 class="anchored" data-anchor-id="extra">Dodatek A. Probabilistyka i statystyka</h2>
+<div class="note">
+<p>Materiał dodatkowy, odwołujący się do wiedzy z rachunku prawdopodobieństwa i statystyki. Nie stanowi podstawowego zakresu tego wykładu.</p>
+</div>
+<p><code>Dropout</code> podczas uczenia losowo zeruje wartości wejściowe z prawdopodobieństwem <span class="math inline">\(p\)</span>; pozostałe mnoży przez <span class="math inline">\(1/(1-p)\)</span>, aby zachować wartość oczekiwaną. Podczas predykcji nie stosuje maskowania.</p>
+<p><code>BatchNormalization</code> oraz <code>LayerNormalization</code> wykorzystują średnią <span class="math inline">\(\mu\)</span> i wariancję <span class="math inline">\(\sigma^2\)</span> do standaryzacji: <span class="math inline">\(y_i=\gamma(x_i-\mu)/\sqrt{\sigma^2+\varepsilon}+\beta\)</span>. Parametry <span class="math inline">\(\gamma,\beta\)</span> określają skalę i przesunięcie, a mała dodatnia stała <span class="math inline">\(\varepsilon\)</span> zapobiega dzieleniu przez zero. Pierwsza warstwa w trakcie uczenia wykorzystuje statystyki partii (dla poszczególnych cech), a podczas predykcji zgromadzone statystyki; druga oblicza statystyki dla wybranych wymiarów bieżącej próbki.</p>
+<p>Softmax można interpretować jako rozkład prawdopodobieństwa kategorii, jeżeli zadanie i model uzasadniają taką interpretację.</p>
+</section>
+<section id="dodatek-b.-analiza-sygnałów-do-dalszej-nauki" class="level2">
+<h2 class="anchored" data-anchor-id="dodatek-b.-analiza-sygnałów-do-dalszej-nauki">Dodatek B. Analiza sygnałów – do dalszej nauki</h2>
+<p>Transformata Fouriera i analiza czasowo-częstotliwościowa są zagadnieniami dodatkowego materiału. Nie są wymagane do zrozumienia obecnych eksperymentów. Szczegółowe propozycje pozostają w planie dalszego rozwoju.</p>
+<p>Dokumentacja: <a href="https://keras.io/api/layers/">Keras 3 – Layers API</a>, <a href="https://keras.io/guides/migrating_to_keras_3/">Keras 3 – migracja</a>.</p>
+<script>
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s), all=(s,r=document)=>[...r.querySelectorAll(s)], ex=all('.mdl-experiment'), split=s=>s.split('|'), state={layer:'',math:''};
+function chip(v,k){let b=document.createElement('button');b.type='button';b.className='mdl-chip mdl-chip-'+k;b.textContent=v;b.dataset.kind=k;b.dataset.value=v;b.onclick=()=>{state[k]=state[k]===v?'':v;filter()};return b}
+for(const k of ['layer','math']){let div=$('#filter-'+(k==='layer'?'layers':'math'));div.className='mdl-chips';div.append(...[...new Set(ex.flatMap(e=>split(e.dataset[k==='layer'?'layers':'math'])))].sort().map(v=>chip(v,k)))}
+for(const e of ex){let t=$('.mdl-local-tags',e);t.className+=' mdl-chips';for(const k of ['layer','math'])t.append(...split(e.dataset[k==='layer'?'layers':'math']).map(v=>chip(v,k)))}
+function filter(){all('.mdl-chip').forEach(b=>b.setAttribute('aria-pressed',String(state[b.dataset.kind]===b.dataset.value)));let hits=ex.filter(e=>(!state.layer||split(e.dataset.layers).includes(state.layer))&&(!state.math||split(e.dataset.math).includes(state.math)));let r=$('#filter-results');r.replaceChildren(document.createTextNode('Eksperymenty: '+hits.length+' / '+ex.length));let ul=document.createElement('ul');for(const e of hits){let li=document.createElement('li'),a=document.createElement('a');a.href='#'+e.id;a.textContent=e.dataset.title;li.append(a);ul.append(li)}r.append(ul)}$('#clear-filters').onclick=()=>{state.layer=state.math='';filter()};filter();
+const fmt=n=>Number(n.toFixed(3)), svg=(e,w,h,body)=>{let s=$('svg',e);s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=body}, text=(x,y,t,sz=13)=>`<text x="${x}" y="${y}" font-size="${sz}" text-anchor="middle" fill="#222">${t}</text>`, line=(x,y,X,Y,c='#aaa',extra='')=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${c}" ${extra}/>`, rect=(x,y,w,h,c,stroke='#999')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="${stroke}"/>`, out=(e,t)=>$('.mdl-output',e).textContent=t;
+function controls(id,spec,draw){let e=$('#'+id),panel=$('.mdl-controls',e), inputs={};for(const [key,label,initial,min,max,step] of spec){let l=document.createElement('label'),i=document.createElement(Array.isArray(initial)?'select':'input');l.append(label+' ');if(Array.isArray(initial)){for(const v of initial){let o=document.createElement('option');o.value=o.textContent=v;i.append(o)}}else{i.type='number';i.min=min;i.max=max;i.step=step;i.value=initial}l.append(i);panel.append(l);inputs[key]=i;if(!Array.isArray(initial)&&(['e-basics','e-conv','e-activation'].includes(id))){i.type='range';i.style.width='7em';let v=document.createElement('span');v.textContent=i.value;v.dataset.readout=key;l.append(v)}i.addEventListener('input',run)}let reset=document.createElement('button');reset.type='button';reset.textContent='Przywróć ustawienia początkowe';reset.onclick=()=>{for(const [k,,v] of spec)inputs[k].value=Array.isArray(v)?v[0]:v;run()};panel.append(reset);let previous=null;function run(){let values={};for(const [k,,v,min,max] of spec){let i=inputs[k];if(Array.isArray(v))values[k]=i.value;else{if(i.value===''||!Number.isFinite(+i.value)){out(e,'Wprowadź poprawną liczbę.');return;}values[k]=Math.max(min,Math.min(max,+i.value))}}draw(e,values);for(const span of all('[data-readout]',panel))span.textContent=values[span.dataset.readout];let changed=previous?Object.keys(values).filter(k=>previous[k]!==values[k]):[];let feedback=changed.length?'\nPrzeliczono po zmianie: '+changed.map(k=>spec.find(s=>s[0]===k)[1]+': '+previous[k]+' → '+values[k]).join('; '):'\nObliczenia aktualne.';previous={...values};let label=Object.entries(values).map(([k,v])=>spec.find(s=>s[0]===k)[1]+": "+v).join(" | ");$(".mdl-output",e).textContent+="\nAktualne ustawienia: "+label+feedback;}run()}
+function axes(cx,cy,s){let z='';for(let i=-4;i<=4;i++){z+=line(cx+i*s,cy-4*s,cx+i*s,cy+4*s,i?'#ddd':'#777');z+=line(cx-4*s,cy+i*s,cx+4*s,cy+i*s,i?'#ddd':'#777')}return z}
+controls('e-dense',[['a','a₁₁',1,-2,2,.1],['b','a₁₂',1,-2,2,.1],['c','a₂₁',0,-2,2,.1],['d','a₂₂',1,-2,2,.1],['u','b₁',0,-1,1,.1],['v','b₂',0,-1,1,.1]],(e,p)=>{let {a,b,c,d,u,v}=p,det=a*d-b*c,rank=Math.abs(det)>1e-8?2:[a,b,c,d].some(x=>x!==0)?1:0,pts=[[-1,-1],[1,-1],[1,1],[-1,1]], f=([x,y])=>[a*x+b*y+u,c*x+d*y+v], z=axes(135,135,19)+axes(415,135,19);for(const [cx,ps] of [[135,pts],[415,pts.map(f)]]){z+=`<polygon points="${ps.map(([x,y])=>`${cx+19*x},${135-19*y}`).join(' ')}" fill="#b9daf5" stroke="#245c9e" stroke-width="2"/>`;ps.forEach(([x,y],i)=>z+=`<circle cx="${cx+19*x}" cy="${135-19*y}" r="4" fill="${['#a33','#175b9e','#27804a','#a65a00'][i]}"/>`)}svg(e,550,255,z+text(135,20,'Wejście')+text(415,20,'Wyjście')+text(218,130,'x',11)+text(142,53,'y',11)+text(498,130,'x',11)+text(422,53,'y',11));out(e,`A = [[${a}, ${b}], [${c}, ${d}]]; b = (${u}, ${v})\ndet A = ${fmt(det)}; rząd macierzy A = ${rank}; skala pola = ${fmt(Math.abs(det))}\n${rank===2?'Kwadrat pozostaje figurą o niezerowym polu.':rank===1?'Wszystkie punkty trafiają na jedną prostą; pole wynosi zero.':'Wszystkie punkty trafiają w jeden punkt.'} A jest ${rank===2?'odwracalna':'nieodwracalna'}. Narożniki: ${pts.map(q=>f(q).map(fmt).join(', ')).join(' | ')}.`)});
+
+{let panel=$('#e-dense .mdl-controls'),sel=document.createElement('select'),label=document.createElement('label');label.textContent='Przykładowe przekształcenie ';let presets={'Wybierz…':null,'Identyczność':[1,0,0,1,0,0],'Obrót o 90°':[0,-1,1,0,0,0],'Odbicie':[-1,0,0,1,0,0],'Skalowanie':[2,0,0,.5,0,0],'Ścinanie':[1,1,0,1,0,0],'Translacja':[1,0,0,1,1,1],'Rzut na prostą':[1,0,0,0,0,0],'Jeden punkt':[0,0,0,0,1,1]};for(let k in presets){let o=document.createElement('option');o.textContent=k;sel.append(o)}label.append(sel);panel.prepend(label);let ins=all('input',panel);sel.onchange=()=>{let p=presets[sel.value];if(p){ins.forEach((v,i)=>v.value=p[i]);ins[0].dispatchEvent(new Event('input'));sel.value='Wybierz…'}};}
+controls('e-vector',[['a','u₁',2,-4,4,.5],['b','u₂',1,-4,4,.5],['c','v₁',1,-4,4,.5],['d','v₂',3,-4,4,.5]],(e,{a,b,c,d})=>{let dot=a*c+b*d,n=Math.hypot(a,b),m=Math.hypot(c,d),co=n*m?dot/(n*m):null;let z=axes(200,125,25);for(const [x,y,col,l] of [[a,b,'#245c9e','u'],[c,d,'#b45b00','v']]){z+=line(200,125,200+25*x,125-25*y,col,'stroke-width="3"')+`<circle cx="${200+25*x}" cy="${125-25*y}" r="4" fill="${col}"/>`+text(200+25*x,115-25*y,l)}if(co!==null){let a1=Math.atan2(-b,a),a2=Math.atan2(-d,c),delta=Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1));z+=`<path d=\"M${200+35*Math.cos(a1)} ${125+35*Math.sin(a1)} A35 35 0 0 ${delta>=0?1:0} ${200+35*Math.cos(a2)} ${125+35*Math.sin(a2)}\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/>`;z+=text(200+50*Math.cos(a1+delta/2),125+50*Math.sin(a1+delta/2),'θ')}svg(e,400,250,z+text(305,119,'x')+text(207,18,'y'));out(e,`u·v = ${a}·${c} + ${b}·${d} = ${fmt(dot)}\n||u|| = ${fmt(n)}; ||v|| = ${fmt(m)}\ncos θ = ${co===null?'nieokreślony':fmt(co)}; kąt = ${co===null?'nieokreślony':fmt(Math.acos(Math.max(-1,Math.min(1,co)))*180/Math.PI)+'°'}`)});
+
+function matrix(A,x,y,s,opts={}){let z=''; A.forEach((row,i)=>row.forEach((v,j)=>{let fill=opts.fill?opts.fill(v,i,j):'#e4edf5';let hi=opts.highlight&&opts.highlight(i,j);z+=rect(x+j*s,y+i*s,s-1,s-1,fill,'#777');if(hi)z+=`<rect x="${x+j*s}" y="${y+i*s}" width="${s-1}" height="${s-1}" fill="#f59e0b" fill-opacity=".42" stroke="#b45b00" stroke-width="2"/>`;z+=`<text x="${x+j*s+s/2}" y="${y+i*s+s*.65}" text-anchor="middle" font-size="${opts.font||13}" fill="${opts.ink?opts.ink(v):'#222'}">${typeof v==='number'?fmt(v):v}</text>`}));return z}
+controls('e-basics',[['r','Indeks wiersza',0,0,1,1],['c','Indeks kolumny',1,0,2,1]],(e,{r,c})=>{r=Math.round(r);c=Math.round(c);const T=[[[230,120,50],[40,200,80],[30,90,240]],[[120,50,200],[240,220,30],[80,180,180]]],p=T[r][c];let z='';for(let k=0;k<3;k++){let x=15+k*155;z+=text(x+57,19,['R – czerwony','G – zielony','B – niebieski'][k],12)+matrix(T.map(row=>row.map(v=>v[k])),x,30,38,{fill:v=>`rgb(${[0,1,2].map(j=>j===k?v:0).join(',')})`,ink:v=>'white',highlight:(i,j)=>i===r&&j===c})}z+=text(145,134,'Obraz RGB',12);T.forEach((row,i)=>row.forEach((v,j)=>{let x=88+j*38,y=145+i*38;z+=rect(x,y,37,37,`rgb(${v.join(',')})`,i===r&&j===c?'#f80':'#555');if(i===r&&j===c)z+=`<rect x="${x+2}" y="${y+2}" width="33" height="33" fill="none" stroke="white" stroke-width="3"/>`}));z+=rect(350,150,55,55,`rgb(${p.join(',')})`)+text(377,137,'Wybrany piksel',12)+text(377,225,`(${p.join(', ')})`,12);svg(e,480,237,z);out(e,`Kształt każdej macierzy kanału: (2, 3)\nKształt obrazu: (2, 3, 3) – 18 liczb\nT[${r}, ${c}, :] = (${p.join(', ')}) – wektor, kształt (3,)\nT[${r}, ${c}, 0] = ${p[0]} – skalar, kształt ()`)});
+let previousConv=null;
+controls('e-conv',[['shape','Obraz',['Gradient','Kwadrat','Pionowa granica','Pozioma granica','Stały']],['kind','Filtr',['Pionowy','Poziomy','Uśredniający']],['contrast','Jasność jasnego obszaru',8,0,8,1],['r','Wiersz okna',2,0,5,1],['c','Kolumna okna',1,0,5,1]],(e,{shape,kind,contrast,r,c})=>{r=Math.round(r);c=Math.round(c);let X=Array.from({length:8},(_,i)=>Array.from({length:8},(_,j)=>contrast*(shape==='Gradient'?(i+j)/14:shape==='Kwadrat'?i>=2&&i<=5&&j>=2&&j<=5:shape==='Pionowa granica'?j>=4:shape==='Pozioma granica'?i>=4:true))),K=kind==='Pionowy'?[[-1,0,1],[-1,0,1],[-1,0,1]]:kind==='Poziomy'?[[-1,-1,-1],[0,0,0],[1,1,1]]:Array.from({length:3},()=>[1/9,1/9,1/9]),W=X.slice(r,r+3).map(row=>row.slice(c,c+3)),P=W.map((row,i)=>row.map((v,j)=>v*K[i][j])),Y=Array.from({length:6},(_,i)=>Array.from({length:6},(_,j)=>K.flatMap((row,u)=>row.map((v,w)=>v*X[i+u][j+w])).reduce((a,b)=>a+b,0))),gray=(v,s)=>{let n=Math.round(Math.abs(v)/s*255);return `rgb(${n},${n},${n})`},z=text(116,20,'Wejście 8 × 8')+text(395,20,'Wynik 6 × 6');X.forEach((row,i)=>row.forEach((v,j)=>z+=rect(16+25*j,30+25*i,25,25,gray(v,8),'#777')));Y.forEach((row,i)=>row.forEach((v,j)=>z+=rect(305+30*j,40+30*i,30,30,gray(v,24),'#777')));z+=`<rect x="${16+25*c}" y="${30+25*r}" width="75" height="75" fill="#ff9800" fill-opacity=".48" stroke="#e88a00" stroke-width="3"/><rect x="${305+30*c}" y="${40+30*r}" width="30" height="30" fill="#ff9800" fill-opacity=".48" stroke="#e88a00" stroke-width="3"/>`;z+=text(70,259,`Okno [${r}, ${c}]`)+text(245,259,'Filtr')+text(420,259,'Iloczyny')+matrix(W,10,270,40)+matrix(K.map(row=>row.map(v=>kind==='Uśredniający'?'1/9':v)),185,270,40)+matrix(P,360,270,40)+text(157,337,'⊙',20)+text(332,337,'=',20)+text(250,416,'Suma iloczynów = '+fmt(Y[r][c]),16);svg(e,510,430,z);let value=Y[r][c],reason=Math.abs(value)<1e-8?(kind==='Uśredniający'?'Średnia wynosi zero: wszystkie wartości okna są zerowe.':'Różnice się równoważą: suma iloczynów wynosi zero. Na jednolitym obszarze jest to oczekiwane.'):(kind==='Uśredniający'?'Wynik to średnia dziewięciu wartości.':'Znak wskazuje kierunek zmiany jasności; moduł wskazuje jej wielkość. Jeżeli w nowym oknie różnica jest identyczna, odpowiedź pozostanie taka sama.');let comparison='';if(previousConv&&previousConv.shape===shape&&previousConv.kind===kind&&previousConv.contrast===contrast&&(previousConv.r!==r||previousConv.c!==c)){let same=(a,b)=>a.every((row,i)=>row.every((v,j)=>Math.abs(v-b[i][j])<1e-8));comparison='\nWzględem poprzedniego okna: '+(same(W,previousConv.W)?'wartości okna identyczne (wybrano fragment o takim samym rozkładzie jasności)':'wartości okna zmienione')+'; '+(same(P,previousConv.P)?'iloczyny identyczne (filtr tłumi różnice lub dane są takie same)':'iloczyny zmienione')+'; '+(Math.abs(value-previousConv.value)<1e-8?'suma bez zmian (taka sama odpowiedź filtra)':'suma zmieniona: '+fmt(previousConv.value)+' → '+fmt(value))+'.';}previousConv={shape,kind,contrast,r,c,W,P,value};out(e,`Okno [${r}, ${c}] → element wyniku [${r}, ${c}]\n${K.flatMap((row,i)=>row.map((v,j)=>`${W[i][j]}·(${kind==='Uśredniający'?'1/9':v})`)).join(' + ')} = ${fmt(value)}\n${reason}${comparison}\nZakres odpowiedzi całego obrazu: ${fmt(Math.min(...Y.flat()))} … ${fmt(Math.max(...Y.flat()))}`)});
+controls('e-pool',[['a','Lewy górny',1,0,12,1],['b','Prawy górny',3,0,12,1],['c','Lewy dolny',2,0,12,1],['d','Prawy dolny',4,0,12,1]],(e,{a,b,c,d})=>{let A=[[a,b,2,0],[c,d,1,5],[0,2,3,1],[1,3,2,6]],f=(fn)=>Array.from({length:2},(_,i)=>Array.from({length:2},(_,j)=>fn(A.slice(2*i,2*i+2).flatMap(r=>r.slice(2*j,2*j+2))))),M=f(v=>Math.max(...v)),N=f(v=>v.reduce((s,x)=>s+x,0)/4);let z=text(100,20,'Wejście')+matrix(A,20,35,40,{highlight:(i,j)=>i<2&&j<2})+text(270,20,'Maksimum')+matrix(M,230,55,40,{highlight:(i,j)=>i===0&&j===0})+text(400,20,'Średnia')+matrix(N,360,55,40,{highlight:(i,j)=>i===0&&j===0});svg(e,465,205,z);let vals=[a,b,c,d],mx=M[0][0],avg=N[0][0];out(e,`max(${vals.join(', ')}) = ${mx} (zmiana względem startu: ${fmt(mx-4)})\n(${vals.join(' + ')}) / 4 = ${fmt(avg)} (zmiana względem startu: ${fmt(avg-2.5)})\nMaksimum zależy tylko od największej wartości (${mx}); zmiana pozostałych liczb poniżej tej granicy go nie zmienia. Średnia uwzględnia wszystkie wartości.\n${mx===4?'Maksimum nadal wynosi 4. To oczekiwany rezultat, nie błąd demonstracji.':''}`)});
+controls('e-tensor',[['kind','Operacja',['Flatten','Reshape','Permute']]],(e,{kind})=>{let A=[[1,2,3,4],[5,6,7,8],[9,10,11,12]],B=kind==='Flatten'?[A.flat()]:kind==='Reshape'?Array.from({length:4},(_,i)=>A.flat().slice(3*i,3*i+3)):Array.from({length:4},(_,j)=>A.map(r=>r[j])),opts={fill:v=>['#b9daf5','#f8d68b','#cde4cf'][Math.floor((v-1)/4)]};svg(e,540,230,text(90,20,'Wejście (3, 4)')+matrix(A,20,32,35,opts)+text(335,20,'Wyjście')+matrix(B,190,32,kind==='Flatten'?27:38,opts));out(e,`Kształt: (3, 4) → ${kind==='Flatten'?'(12,)':'(4, 3)'}; liczba osi: 2 → ${kind==='Flatten'?1:2}; liczba elementów: 12 → 12.\n${B.map(r=>r.join(' ')).join('\n')}\n${kind==='Permute'?'Wiersze stają się kolumnami; zmienia się kolejność wartości.':'Wartości zachowują kolejność w zapisie liniowym. Zmienia się tylko ich organizacja.'}`)});
+controls('e-activation',[['kind','Funkcja',['ReLU','Sigmoid','Tanh','SiLU','Linear']],['x','Argument',1,-4,4,.1]],(e,{kind,x})=>{let s=t=>1/(1+Math.exp(-t)),f=t=>kind==='ReLU'?Math.max(0,t):kind==='Sigmoid'?s(t):kind==='Tanh'?Math.tanh(t):kind==='SiLU'?t*s(t):t,df=t=>kind==='ReLU'?(t===0?NaN:t>0?1:0):kind==='Sigmoid'?s(t)*(1-s(t)):kind==='Tanh'?1-Math.tanh(t)**2:kind==='SiLU'?s(t)+t*s(t)*(1-s(t)):1;let z='';for(const [cx,cy,ys,fn,col,name] of [[145,135,22,f,'#245c9e','Funkcja f(x)'],[435,135,75,df,'#b45b00','Pochodna f′(x)']]){z+=text(cx,16,name)+line(cx-112,cy,cx+112,cy,'#777')+line(cx,25,cx,235,'#777');for(let i=-4;i<=4;i+=2){z+=line(cx+28*i,cy-3,cx+28*i,cy+3,'#777')+text(cx+28*i,cy+16,i,10)}for(const v of (fn===f?[-4,-2,2,4]:[-1,1])){z+=line(cx-112,cy-v*ys,cx+112,cy-v*ys,'#ddd')+text(cx-119,cy-v*ys+4,v,10)}let path='',start=true;for(let i=0;i<=160;i++){let t=-4+i/20,v=fn(t);if(!Number.isFinite(v)){start=true;continue}path+=(start?'M':'L')+(cx+28*t)+' '+(cy-ys*v)+' ';start=false}z+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="2"/>`+line(cx+28*x,25,cx+28*x,235,'#999','stroke-dasharray="3 3"');if(Number.isFinite(fn(x)))z+=`<circle cx="${cx+28*x}" cy="${cy-ys*fn(x)}" r="5" fill="${col}"/>`;if(fn===f&&Number.isFinite(df(x))){let left=Math.max(-4,x-1),right=Math.min(4,x+1);z+=line(cx+28*left,cy-ys*(f(x)+df(x)*(left-x)),cx+28*right,cy-ys*(f(x)+df(x)*(right-x)),'#347348','stroke-width="2" stroke-dasharray="5 3"')}}svg(e,580,250,z);out(e,`f(${x}) = ${fmt(f(x))}; f′(${x}) = ${Number.isFinite(df(x))?fmt(df(x)):'nie istnieje'}\n${kind==='Linear'?'Pochodna jest stale równa 1; zmienia się punkt na wykresie, nie nachylenie.':kind==='ReLU'?(x===0?'W zerze występuje załamanie – brak jednej stycznej.':x<0?'Wartość i pochodna są równe zero w całym ujemnym obszarze. Zmienia się położenie punktu.':'Pochodna pozostaje równa 1 dla wszystkich dodatnich argumentów.'):'Nachylenie stycznej (zielona linia przerywana) odpowiada wartości pochodnej. Zmieniaj x i porównuj oba wykresy.'}`)});
+controls('e-attention',[['a','Zapytanie: kolor',2,-4,4,.5],['b','Zapytanie: rozmiar',0,-4,4,.5]],(e,{a,b})=>{let scores=[a,b],v=scores.map(x=>Math.exp(x/Math.sqrt(2))),w=v.map(x=>x/(v[0]+v[1])),y=[10*w[0],20*w[1]],z=text(105,20,'Zapytanie')+text(300,20,'Wagi dopasowania')+text(480,20,'Wynik');z+=matrix([[a,b]],55,50,50)+text(105,119,'q = (kolor, rozmiar)',11);for(let i=0;i<2;i++){let yy=43+i*65;z+=text(300,yy-5,['Kolor','Rozmiar'][i],12)+rect(220,yy,160,20,'#eee')+rect(220,yy,160*w[i],20,i?'#f8d68b':'#b9daf5')+text(300,yy+15,fmt(w[i]*100)+'%',11)}z+=matrix([y],425,50,50);svg(e,550,150,z);out(e,`q·k₁ = ${a}; q·k₂ = ${b}\nOceny po skalowaniu: ${scores.map(x=>fmt(x/Math.sqrt(2))).join(', ')}\nSoftmax: (${w.map(fmt).join(', ')})\nWażona suma: ${fmt(w[0])}·(10,0) + ${fmt(w[1])}·(0,20) = (${y.map(fmt).join(', ')})\n${a===b?'Oba klucze mają identyczne oceny, więc wagi wynoszą po 0,5.':a>b?'Większy udział ma informacja o kolorze.':'Większy udział ma informacja o rozmiarze.'} Wspólne przesunięcie obu ocen nie zmienia wag.`)});
+// Obsługa składania kodu pozostaje po stronie Quarto.
+})();
+</script>
+<div class="self-check">
+<p><strong>MathAI Self-check — czy rozumiesz przekształcenie?</strong></p>
+<p>Warstwa Dense ma macierz <span class="math inline">\(A=\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}\)</span> oraz przesunięcie <span class="math inline">\(\mathbf b=(0,2)^T\)</span>. Czy na podstawie wyjścia można odtworzyć dowolne wejście? Uzasadnij przed odsłonięciem odpowiedzi.</p>
+<details>
+<summary>
+Sprawdź odpowiedź
+</summary>
+<p>Nie. Macierz ma rząd 1; druga składowa wejścia nie wpływa na wyjście. Przesunięcie zmienia położenie prostej wynikowej, ale nie przywraca utraconej informacji.</p>
+</details>
+</div>
+<div class="challenge">
+<p><strong>MathAI Challenge — dobór parametrów do celu</strong></p>
+<p>W eksperymencie Dense zaprojektuj macierz i przesunięcie, które podwajają szerokość kwadratu, zmniejszają jego wysokość o połowę i przesuwają środek do punktu (1, 1). Przed zmianą parametrów przewidź rząd i skalę pola. Zweryfikuj wynik, a następnie wyjaśnij, czy utracono informację.</p>
+<details>
+<summary>
+Wskazówka
+</summary>
+<p>Osobno zaprojektuj skalowanie obu osi oraz translację. Sprawdź wyznacznik i rząd macierzy.</p>
+</details>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Skopiowano!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Skopiowano!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/gradient-metody-gradientowe.html" class="pagination-link" aria-label="Gradient i metody gradientowe">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Gradient i metody gradientowe</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/grafy-ai.html" class="pagination-link" aria-label="Teoria grafów i metody grafowe w AI">
+        <span class="nav-page-text"><span class="chapter-title">Teoria grafów i metody grafowe w AI</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
